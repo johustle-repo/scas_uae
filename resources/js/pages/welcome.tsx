@@ -604,7 +604,16 @@ function DogModal({
             open={dog !== null}
             onClose={onClose}
             title={dog ? `Meet ${dog.name}` : 'Meet the dog'}
-            description={dog?.breed ?? 'Mixed breed'}
+            description={
+                <>
+                    {dog?.scas_id && (
+                        <span className="mr-2 inline-flex rounded-md bg-brand-50 px-1.5 py-0.5 font-mono text-xs font-medium text-brand-700 ring-1 ring-brand-200 dark:bg-brand-900/50 dark:text-brand-200 dark:ring-brand-800">
+                            {dog.scas_id}
+                        </span>
+                    )}
+                    {dog?.breed ?? 'Mixed breed'}
+                </>
+            }
             size="lg"
         >
             {dog && (
