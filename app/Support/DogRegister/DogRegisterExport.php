@@ -85,7 +85,7 @@ final class DogRegisterExport
      *
      * @var array<string, list<string>>
      */
-    private const DROPDOWNS = [
+    public const DROPDOWNS = [
         'Publish to bot' => ['No', 'Yes'],
         'Adoption status' => ['Available', 'Reserved', 'Adopted', 'Not ready', 'Staff review'],
         'Foster status' => ['Not needed', 'Foster needed', 'In foster', 'Staff review'],

@@ -182,6 +182,22 @@ final class DogRegisterImporter
         return $this->result;
     }
 
+    /**
+     * Map one register row entered by hand (field key => value, e.g. from the
+     * Add New Dog form) into attributes for the dog, its medical profile and
+     * its rescue intake, using exactly the rules an imported row follows.
+     *
+     * @param  array<string, mixed>  $values
+     * @return array{0: array<string, mixed>, 1: array<string, mixed>, 2: array<string, mixed>}
+     */
+    public function attributesFor(array $values): array
+    {
+        $this->result = new DogRegisterImportResult;
+        $this->labels = array_map(Str::ucfirst(...), array_flip(self::HEADERS));
+
+        return $this->mapValues(0, (string) ($values['scas_id'] ?? ''), array_filter($values, fn (mixed $value): bool => $value !== null && $value !== ''));
+    }
+
     private function worksheet(string $path): Worksheet
     {
         try {

@@ -16,6 +16,8 @@ use App\Http\Requests\Dogs\DogStoreRequest;
 use App\Http\Requests\Dogs\DogUpdateRequest;
 use App\Models\Dog;
 use App\Models\DogPhoto;
+use App\Support\DogRegister\DogRegisterExport;
+use App\Support\DogRegister\DogRegisterImporter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -72,30 +74,37 @@ class DogController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('dogs/create', $this->formOptions());
+        return Inertia::render('dogs/create', [
+            'nextScasId' => Dog::nextScasId(),
+            'registerOptions' => DogRegisterExport::DROPDOWNS,
+        ]);
     }
 
     /**
-     * Store a newly created dog in storage.
+     * Store a new dog entered in the Dog Register's columns, mapped exactly as
+     * an imported register row would be.
      */
-    public function store(DogStoreRequest $request): RedirectResponse
+    public function store(DogStoreRequest $request, DogRegisterImporter $importer): RedirectResponse
     {
-        $data = $request->safe();
+        $values = $request->safe()->except(['photo']);
         $photo = $request->file('photo');
 
-        $dog = DB::transaction(function () use ($data, $photo, $request): Dog {
-            $dog = Dog::create($data->except(['rescue_intake', 'medical', 'identification', 'photo']));
+        $dog = DB::transaction(function () use ($values, $photo, $request, $importer): Dog {
+            [$dogAttributes, $medicalAttributes, $rescueAttributes] = $importer->attributesFor($values);
 
-            if ($data->offsetExists('rescue_intake') && array_filter($data['rescue_intake'] ?? [])) {
-                $dog->rescueIntake()->create($data['rescue_intake']);
+            $dog = Dog::create([
+                'scas_id' => $values['scas_id'] ?? null,
+                'species' => Species::Canine,
+                'current_status' => DogStatus::AtScas,
+                ...$dogAttributes,
+            ]);
+
+            if ($medicalAttributes !== []) {
+                $dog->medicalProfile()->create($medicalAttributes);
             }
 
-            if ($data->offsetExists('medical') && array_filter($data['medical'] ?? [])) {
-                $dog->medicalProfile()->create($data['medical']);
-            }
-
-            if ($data->offsetExists('identification') && array_filter($data['identification'] ?? [])) {
-                $dog->identification()->create($data['identification']);
+            if ($rescueAttributes !== []) {
+                $dog->rescueIntake()->create($rescueAttributes);
             }
 
             if ($photo instanceof UploadedFile) {

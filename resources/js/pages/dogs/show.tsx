@@ -1,29 +1,29 @@
 import {
     store as storeAdoptionRecord,
     update as updateAdoptionRecord,
-} from '@/actions/App/Http/Controllers/Dogs/AdoptionRecordController';
+} from "@/actions/App/Http/Controllers/Dogs/AdoptionRecordController";
 import {
     destroy as restoreDog,
     store as archiveDog,
-} from '@/actions/App/Http/Controllers/Dogs/ArchiveController';
+} from "@/actions/App/Http/Controllers/Dogs/ArchiveController";
 import {
     close as closeFosterRecord,
     store as storeFosterRecord,
     update as updateFosterRecord,
-} from '@/actions/App/Http/Controllers/Dogs/FosterRecordController';
-import { update as updateIdentification } from '@/actions/App/Http/Controllers/Dogs/IdentificationController';
-import { update as updateMedicalProfile } from '@/actions/App/Http/Controllers/Dogs/MedicalProfileController';
-import { update as updateRescueIntake } from '@/actions/App/Http/Controllers/Dogs/RescueIntakeController';
+} from "@/actions/App/Http/Controllers/Dogs/FosterRecordController";
+import { update as updateIdentification } from "@/actions/App/Http/Controllers/Dogs/IdentificationController";
+import { update as updateMedicalProfile } from "@/actions/App/Http/Controllers/Dogs/MedicalProfileController";
+import { update as updateRescueIntake } from "@/actions/App/Http/Controllers/Dogs/RescueIntakeController";
 import {
     destroy as destroyVaccination,
     store as storeVaccination,
     update as updateVaccination,
-} from '@/actions/App/Http/Controllers/Dogs/VaccinationController';
-import { DogAvatar } from '@/components/dogs/dog-avatar';
-import { DocumentsTab } from '@/components/dogs/documents-tab';
-import { HistoryTab } from '@/components/dogs/history-tab';
-import { PhotoGallery } from '@/components/dogs/photo-gallery';
-import { StatusBadge } from '@/components/dogs/status-badge';
+} from "@/actions/App/Http/Controllers/Dogs/VaccinationController";
+import { DogAvatar } from "@/components/dogs/dog-avatar";
+import { DocumentsTab } from "@/components/dogs/documents-tab";
+import { HistoryTab } from "@/components/dogs/history-tab";
+import { PhotoGallery } from "@/components/dogs/photo-gallery";
+import { StatusBadge } from "@/components/dogs/status-badge";
 import {
     ArchiveIcon,
     ArrowLeftIcon,
@@ -38,20 +38,20 @@ import {
     ResetIcon,
     RulerIcon,
     TrashIcon,
-} from '@/components/icons';
-import { Checkbox } from '@/components/ui/checkbox';
-import { ConfirmButton } from '@/components/ui/confirm-button';
-import { Field } from '@/components/ui/field';
-import { Modal } from '@/components/ui/modal';
-import { useCan } from '@/lib/permissions';
-import type { Permission } from '@/types/auth';
-import { Badge } from '@/components/ui/badge';
-import { Button, buttonClasses } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select } from '@/components/ui/select';
-import { TabPanel, Tabs } from '@/components/ui/tabs';
+} from "@/components/icons";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ConfirmButton } from "@/components/ui/confirm-button";
+import { Field } from "@/components/ui/field";
+import { Modal } from "@/components/ui/modal";
+import { useCan } from "@/lib/permissions";
+import type { Permission } from "@/types/auth";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonClasses } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
+import { TabPanel, Tabs } from "@/components/ui/tabs";
 import {
     Table,
     TableBody,
@@ -59,11 +59,11 @@ import {
     TableHead,
     TableHeaderCell,
     TableRow,
-} from '@/components/ui/table';
-import { Textarea } from '@/components/ui/textarea';
-import { AuthenticatedLayout } from '@/layouts/authenticated-layout';
-import { cn } from '@/lib/utils';
-import dogsRoutes from '@/routes/dogs';
+} from "@/components/ui/table";
+import { Textarea } from "@/components/ui/textarea";
+import { AuthenticatedLayout } from "@/layouts/authenticated-layout";
+import { cn } from "@/lib/utils";
+import dogsRoutes from "@/routes/dogs";
 import {
     DOG_STATUS_LABELS,
     formatAge,
@@ -78,9 +78,9 @@ import {
     type DogVaccination,
     type Option,
     type PlacementHistoryEvent,
-} from '@/types/dog';
-import { Form, Head, Link, usePage } from '@inertiajs/react';
-import { type ReactElement, type ReactNode, useState } from 'react';
+} from "@/types/dog";
+import { Form, Head, Link, usePage } from "@inertiajs/react";
+import { type ReactElement, type ReactNode, useState } from "react";
 
 interface DogShowProps {
     dog: Dog;
@@ -91,47 +91,47 @@ interface DogShowProps {
 }
 
 type TabValue =
-    | 'overview'
-    | 'medical'
-    | 'identification'
-    | 'rescue-history'
-    | 'foster-history'
-    | 'adoption-history'
-    | 'documents'
-    | 'history';
+    | "overview"
+    | "medical"
+    | "identification"
+    | "rescue-history"
+    | "foster-history"
+    | "adoption-history"
+    | "documents"
+    | "history";
 
 const TAB_ITEMS: { value: TabValue; label: string; title: string }[] = [
-    { value: 'overview', label: 'Overview', title: 'Overview' },
-    { value: 'medical', label: 'Medical', title: 'Medical Records' },
+    { value: "overview", label: "Overview", title: "Overview" },
+    { value: "medical", label: "Medical", title: "Medical Records" },
     {
-        value: 'identification',
-        label: 'Identification',
-        title: 'Identification',
+        value: "identification",
+        label: "Identification",
+        title: "Identification",
     },
     {
-        value: 'rescue-history',
-        label: 'Rescue History',
-        title: 'Rescue & Intake History',
+        value: "rescue-history",
+        label: "Rescue History",
+        title: "Rescue & Intake History",
     },
     {
-        value: 'foster-history',
-        label: 'Foster History',
-        title: 'Foster History',
+        value: "foster-history",
+        label: "Foster History",
+        title: "Foster History",
     },
     {
-        value: 'adoption-history',
-        label: 'Adoption History',
-        title: 'Adoption History',
+        value: "adoption-history",
+        label: "Adoption History",
+        title: "Adoption History",
     },
-    { value: 'documents', label: 'Documents', title: 'Documents' },
-    { value: 'history', label: 'History', title: 'Record History' },
+    { value: "documents", label: "Documents", title: "Documents" },
+    { value: "history", label: "History", title: "Record History" },
 ];
 
 /** Tabs whose "Edit Record" button toggles an inline form, with the permission it needs. */
 const INLINE_EDIT_TABS: Partial<Record<TabValue, Permission>> = {
-    medical: 'manage-medical',
-    identification: 'manage-dogs',
-    'rescue-history': 'manage-dogs',
+    medical: "manage-medical",
+    identification: "manage-dogs",
+    "rescue-history": "manage-dogs",
 };
 
 function isTabValue(value: string | null): value is TabValue {
@@ -146,11 +146,11 @@ export default function DogShow({
 }: DogShowProps) {
     const page = usePage();
     const can = useCan();
-    const requestedTab = new URLSearchParams(page.url.split('?')[1] ?? '').get(
-        'tab',
+    const requestedTab = new URLSearchParams(page.url.split("?")[1] ?? "").get(
+        "tab",
     );
     const [activeTab, setActiveTab] = useState<TabValue>(
-        isTabValue(requestedTab) ? requestedTab : 'overview',
+        isTabValue(requestedTab) ? requestedTab : "overview",
     );
     const [editing, setEditing] = useState(false);
 
@@ -168,18 +168,18 @@ export default function DogShow({
     if (inlineEditPermission !== undefined) {
         editAction = can(inlineEditPermission) && (
             <Button size="sm" onClick={() => setEditing((value) => !value)}>
-                {editing ? 'Cancel' : 'Edit Record'}
+                {editing ? "Cancel" : "Edit Record"}
             </Button>
         );
     } else if (
-        activeTab !== 'documents' &&
-        activeTab !== 'history' &&
-        can('manage-dogs')
+        activeTab !== "documents" &&
+        activeTab !== "history" &&
+        can("manage-dogs")
     ) {
         editAction = (
             <Link
                 href={dogsRoutes.edit.url(dog.id)}
-                className={buttonClasses('primary', 'sm')}
+                className={buttonClasses("primary", "sm")}
             >
                 Edit Record
             </Link>
@@ -197,11 +197,11 @@ export default function DogShow({
                 >
                     <ArchiveIcon className="size-4 shrink-0" />
                     <span className="flex-1">
-                        This record was archived on{' '}
+                        This record was archived on{" "}
                         {formatDate(dog.archived_at)}. It is hidden from lists
                         and dashboard statistics.
                     </span>
-                    {can('manage-dogs') && (
+                    {can("manage-dogs") && (
                         <ConfirmButton
                             variant="secondary"
                             size="sm"
@@ -235,7 +235,7 @@ export default function DogShow({
 
             <Tabs items={TAB_ITEMS} value={activeTab} onChange={changeTab} />
 
-            {activeTab !== 'overview' && (
+            {activeTab !== "overview" && (
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
                     <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-neutral-900 before:h-5 before:w-1 before:rounded-full before:bg-linear-to-b before:from-brand-400 before:to-brand-700 dark:text-neutral-50 dark:before:from-brand-300 dark:before:to-brand-500">
                         {activeTabItem?.title}
@@ -244,11 +244,11 @@ export default function DogShow({
                 </div>
             )}
 
-            <TabPanel active={activeTab === 'overview'}>
+            <TabPanel active={activeTab === "overview"}>
                 <OverviewTab dog={dog} />
             </TabPanel>
 
-            <TabPanel active={activeTab === 'medical'}>
+            <TabPanel active={activeTab === "medical"}>
                 <MedicalTab
                     dog={dog}
                     editing={editing}
@@ -256,7 +256,7 @@ export default function DogShow({
                 />
             </TabPanel>
 
-            <TabPanel active={activeTab === 'identification'}>
+            <TabPanel active={activeTab === "identification"}>
                 <IdentificationTab
                     dog={dog}
                     editing={editing}
@@ -264,7 +264,7 @@ export default function DogShow({
                 />
             </TabPanel>
 
-            <TabPanel active={activeTab === 'rescue-history'}>
+            <TabPanel active={activeTab === "rescue-history"}>
                 <RescueHistoryTab
                     dog={dog}
                     editing={editing}
@@ -272,25 +272,25 @@ export default function DogShow({
                 />
             </TabPanel>
 
-            <TabPanel active={activeTab === 'foster-history'}>
+            <TabPanel active={activeTab === "foster-history"}>
                 <FosterHistoryTab
                     dog={dog}
                     placementHistory={placementHistory}
                 />
             </TabPanel>
 
-            <TabPanel active={activeTab === 'adoption-history'}>
+            <TabPanel active={activeTab === "adoption-history"}>
                 <AdoptionHistoryTab dog={dog} />
             </TabPanel>
 
-            <TabPanel active={activeTab === 'documents'}>
+            <TabPanel active={activeTab === "documents"}>
                 <DocumentsTab
                     dog={dog}
                     categoryOptions={documentCategoryOptions}
                 />
             </TabPanel>
 
-            <TabPanel active={activeTab === 'history'}>
+            <TabPanel active={activeTab === "history"}>
                 <HistoryTab history={history} />
             </TabPanel>
         </>
@@ -349,17 +349,17 @@ function ProfileHeader({ dog }: { dog: Dog }) {
                         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-neutral-600 dark:text-neutral-300">
                             <span className="inline-flex items-center gap-1 capitalize">
                                 <GenderIcon className="size-3.5 text-brand-600" />
-                                {dog.gender ?? 'Unknown'}
+                                {dog.gender ?? "Unknown"}
                             </span>
                             <span className="inline-flex items-center gap-1">
                                 <CalendarIcon className="size-3.5 text-brand-600" />
                                 {formatAge(dog.date_of_birth)}
                                 {dog.date_of_birth_is_approximate &&
-                                    ' (approx.)'}
+                                    " (approx.)"}
                             </span>
                             <span className="inline-flex items-center gap-1 capitalize">
                                 <RulerIcon className="size-3.5 text-brand-600" />
-                                {dog.size ?? 'Unknown size'}
+                                {dog.size ?? "Unknown size"}
                             </span>
                         </div>
                         {dog.breed && (
@@ -368,11 +368,11 @@ function ProfileHeader({ dog }: { dog: Dog }) {
                                 {dog.breed}
                             </p>
                         )}
-                        {can('manage-dogs') && (
+                        {can("manage-dogs") && (
                             <div className="mt-4 flex flex-wrap gap-2">
                                 <Link
                                     href={dogsRoutes.edit.url(dog.id)}
-                                    className={buttonClasses('secondary', 'sm')}
+                                    className={buttonClasses("secondary", "sm")}
                                 >
                                     <PencilIcon className="size-3.5" />
                                     Edit Profile
@@ -399,10 +399,10 @@ function ProfileHeader({ dog }: { dog: Dog }) {
                             {DOG_STATUS_LABELS[dog.current_status]}
                         </SummaryField>
                         <SummaryField label="Placement">
-                            {placementLabel(dog.current_status) ?? '—'}
+                            {placementLabel(dog.current_status) ?? "—"}
                         </SummaryField>
                         <SummaryField label="Location">
-                            {dog.current_location ?? '—'}
+                            {dog.current_location ?? "—"}
                         </SummaryField>
                     </dl>
                 </div>
@@ -474,10 +474,10 @@ function Chip({ active, children }: { active: boolean; children: ReactNode }) {
     return (
         <span
             className={cn(
-                'inline-flex items-center rounded-md px-2.5 py-1 text-xs',
+                "inline-flex items-center rounded-md px-2.5 py-1 text-xs",
                 active
-                    ? 'bg-brand-100 font-medium text-brand-800 dark:bg-brand-900 dark:text-brand-200'
-                    : 'bg-neutral-100 text-neutral-400 line-through decoration-neutral-300 dark:bg-neutral-800 dark:text-neutral-500',
+                    ? "bg-brand-100 font-medium text-brand-800 dark:bg-brand-900 dark:text-brand-200"
+                    : "bg-neutral-100 text-neutral-400 line-through decoration-neutral-300 dark:bg-neutral-800 dark:text-neutral-500",
             )}
         >
             {children}
@@ -490,10 +490,10 @@ function QuickNote({ ok, children }: { ok: boolean; children: ReactNode }) {
         <li className="flex items-start gap-2">
             <span
                 className={cn(
-                    'mt-px flex size-4 shrink-0 items-center justify-center rounded-full',
+                    "mt-px flex size-4 shrink-0 items-center justify-center rounded-full",
                     ok
-                        ? 'bg-success-50 text-success-600 dark:bg-success-700/20 dark:text-success-500'
-                        : 'bg-neutral-100 text-neutral-400 dark:bg-neutral-800',
+                        ? "bg-success-50 text-success-600 dark:bg-success-700/20 dark:text-success-500"
+                        : "bg-neutral-100 text-neutral-400 dark:bg-neutral-800",
                 )}
             >
                 {ok ? (
@@ -545,7 +545,7 @@ function OverviewTab({ dog }: { dog: Dog }) {
                     <CardContent className="space-y-5 pt-0">
                         <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
                             {dog.personality_description ??
-                                'No personality description recorded yet.'}
+                                "No personality description recorded yet."}
                         </p>
 
                         <div>
@@ -593,8 +593,8 @@ function OverviewTab({ dog }: { dog: Dog }) {
                                 </Chip>
                                 <Chip
                                     active={
-                                        dog.training_level === 'basic' ||
-                                        dog.training_level === 'well_trained'
+                                        dog.training_level === "basic" ||
+                                        dog.training_level === "well_trained"
                                     }
                                 >
                                     Basic commands
@@ -619,7 +619,7 @@ function OverviewTab({ dog }: { dog: Dog }) {
                         <PhotoGallery
                             dog={dog}
                             photos={(dog.photos ?? []).filter(
-                                (photo) => photo.kind !== 'rescue',
+                                (photo) => photo.kind !== "rescue",
                             )}
                             uploadKind="gallery"
                             emptyText="No photos yet"
@@ -639,20 +639,20 @@ function OverviewTab({ dog }: { dog: Dog }) {
                                 )}
                             >
                                 {dog.medical_profile?.spayed_neutered
-                                    ? 'Spayed / neutered'
-                                    : 'Not spayed / neutered'}
+                                    ? "Spayed / neutered"
+                                    : "Not spayed / neutered"}
                             </QuickNote>
                             <QuickNote ok={vaccinationsUpToDate}>
                                 {vaccinationsUpToDate
-                                    ? 'Vaccinations up to date'
-                                    : 'Vaccinations not up to date'}
+                                    ? "Vaccinations up to date"
+                                    : "Vaccinations not up to date"}
                             </QuickNote>
                             <QuickNote ok={microchipped}>
-                                {microchipped ? 'Microchipped' : 'No microchip'}
+                                {microchipped ? "Microchipped" : "No microchip"}
                             </QuickNote>
                             <QuickNote ok={!dog.special_requirements}>
                                 {dog.special_requirements ??
-                                    'No known special requirements'}
+                                    "No known special requirements"}
                             </QuickNote>
                         </ul>
                     </CardContent>
@@ -664,14 +664,36 @@ function OverviewTab({ dog }: { dog: Dog }) {
 
 /**
  * Details from the client's Dog Register workbook, shown once a dog has
- * been imported from it.
+ * been imported from it or added with register details.
  */
 function RegisterDetails({ dog }: { dog: Dog }) {
-    if (!dog.register_imported_at) {
+    const hasRegisterDetails = [
+        dog.publish_to_bot,
+        dog.adoption_status,
+        dog.foster_status,
+        dog.expected_adult_size,
+        dog.weight_kg,
+        dog.children_assessment,
+        dog.dogs_assessment,
+        dog.cats_assessment,
+        dog.owner_experience,
+        dog.home_requirements,
+        dog.alone_time_observations,
+        dog.house_training,
+        dog.lead_walking,
+        dog.vaccination_status,
+        dog.microchip_status,
+        dog.care_summary,
+        dog.feeding_guidance,
+        dog.profile_url,
+        dog.last_reviewed_on,
+    ].some((value) => value !== null && value !== undefined);
+
+    if (!dog.register_imported_at && !hasRegisterDetails) {
         return null;
     }
 
-    const text = (value: string | null) => value ?? '—';
+    const text = (value: string | null) => value ?? "—";
     const link = (url: string | null) =>
         url ? (
             <a
@@ -683,7 +705,7 @@ function RegisterDetails({ dog }: { dog: Dog }) {
                 {url}
             </a>
         ) : (
-            '—'
+            "—"
         );
 
     return (
@@ -695,57 +717,62 @@ function RegisterDetails({ dog }: { dog: Dog }) {
                 <DetailList
                     rows={[
                         [
-                            'Publish to bot',
+                            "Publish to bot",
                             dog.publish_to_bot === null
-                                ? '—'
+                                ? "—"
                                 : dog.publish_to_bot
-                                  ? 'Yes'
-                                  : 'No',
+                                  ? "Yes"
+                                  : "No",
                         ],
-                        ['Adoption status', text(dog.adoption_status)],
-                        ['Foster status', text(dog.foster_status)],
+                        ["Adoption status", text(dog.adoption_status)],
+                        ["Foster status", text(dog.foster_status)],
                         [
-                            'Expected adult size',
+                            "Expected adult size",
                             <span key="size" className="capitalize">
                                 {text(dog.expected_adult_size)}
                             </span>,
                         ],
                         [
-                            'Weight',
+                            "Weight",
                             dog.weight_kg
-                                ? `${Number(dog.weight_kg)} kg${dog.weighed_on ? ` (${formatDate(dog.weighed_on)})` : ''}`
-                                : '—',
+                                ? `${Number(dog.weight_kg)} kg${dog.weighed_on ? ` (${formatDate(dog.weighed_on)})` : ""}`
+                                : "—",
                         ],
-                        ['Children', text(dog.children_assessment)],
+                        ["Children", text(dog.children_assessment)],
                         [
-                            'Children observations',
+                            "Children observations",
                             text(dog.children_observations),
                         ],
-                        ['Dogs', text(dog.dogs_assessment)],
-                        ['Dogs observations', text(dog.dogs_observations)],
-                        ['Cats', text(dog.cats_assessment)],
-                        ['Cats observations', text(dog.cats_observations)],
-                        ['Owner experience', text(dog.owner_experience)],
-                        ['Home requirements', text(dog.home_requirements)],
+                        ["Dogs", text(dog.dogs_assessment)],
+                        ["Dogs observations", text(dog.dogs_observations)],
+                        ["Cats", text(dog.cats_assessment)],
+                        ["Cats observations", text(dog.cats_observations)],
+                        ["Owner experience", text(dog.owner_experience)],
+                        ["Home requirements", text(dog.home_requirements)],
                         [
-                            'Alone time observations',
+                            "Alone time observations",
                             text(dog.alone_time_observations),
                         ],
-                        ['House training', text(dog.house_training)],
-                        ['Lead walking', text(dog.lead_walking)],
-                        ['Basic commands', text(dog.basic_commands_notes)],
-                        ['Vaccination status', text(dog.vaccination_status)],
-                        ['Microchip status', text(dog.microchip_status)],
-                        ['Care summary', text(dog.care_summary)],
-                        ['Feeding guidance', text(dog.feeding_guidance)],
-                        ['Profile URL', link(dog.profile_url)],
+                        ["House training", text(dog.house_training)],
+                        ["Lead walking", text(dog.lead_walking)],
+                        ["Basic commands", text(dog.basic_commands_notes)],
+                        ["Vaccination status", text(dog.vaccination_status)],
+                        ["Microchip status", text(dog.microchip_status)],
+                        ["Care summary", text(dog.care_summary)],
+                        ["Feeding guidance", text(dog.feeding_guidance)],
+                        ["Profile URL", link(dog.profile_url)],
                         [
-                            'Last reviewed',
+                            "Last reviewed",
                             dog.last_reviewed_on
-                                ? `${formatDate(dog.last_reviewed_on)}${dog.reviewed_by ? ` by ${dog.reviewed_by}` : ''}`
-                                : '—',
+                                ? `${formatDate(dog.last_reviewed_on)}${dog.reviewed_by ? ` by ${dog.reviewed_by}` : ""}`
+                                : "—",
                         ],
-                        ['Last imported', formatDate(dog.register_imported_at)],
+                        [
+                            "Last imported",
+                            dog.register_imported_at
+                                ? formatDate(dog.register_imported_at)
+                                : "—",
+                        ],
                     ]}
                 />
             </CardContent>
@@ -765,8 +792,8 @@ function MedicalTab({ dog, editing, onDone }: EditableTabProps) {
     const vaccinations = dog.vaccinations ?? [];
     const lastVaccination = vaccinations.find((v) => v.administered_date);
     const upToDate = isVaccinationsUpToDate(vaccinations);
-    const canManage = useCan()('manage-medical');
-    const [treatment, setTreatment] = useState<DogVaccination | 'new' | null>(
+    const canManage = useCan()("manage-medical");
+    const [treatment, setTreatment] = useState<DogVaccination | "new" | null>(
         null,
     );
     const [spayedNeutered, setSpayedNeutered] = useState(
@@ -794,13 +821,13 @@ function MedicalTab({ dog, editing, onDone }: EditableTabProps) {
                                         name="spayed_neutered_date"
                                         type="date"
                                         defaultValue={
-                                            medical?.spayed_neutered_date ?? ''
+                                            medical?.spayed_neutered_date ?? ""
                                         }
                                     />
                                     <input
                                         type="hidden"
                                         name="spayed_neutered"
-                                        value={spayedNeutered ? '1' : '0'}
+                                        value={spayedNeutered ? "1" : "0"}
                                     />
                                     <label className="mt-2 flex items-center gap-2 text-xs text-neutral-600 dark:text-neutral-300">
                                         <Checkbox
@@ -824,7 +851,7 @@ function MedicalTab({ dog, editing, onDone }: EditableTabProps) {
                                         name="last_vet_check_date"
                                         type="date"
                                         defaultValue={
-                                            medical?.last_vet_check_date ?? ''
+                                            medical?.last_vet_check_date ?? ""
                                         }
                                     />
                                 </Field>
@@ -838,26 +865,26 @@ function MedicalTab({ dog, editing, onDone }: EditableTabProps) {
                                         id="veterinary_clinic"
                                         name="veterinary_clinic"
                                         defaultValue={
-                                            medical?.veterinary_clinic ?? ''
+                                            medical?.veterinary_clinic ?? ""
                                         }
                                     />
                                 </Field>
                                 {(
                                     [
                                         [
-                                            'initial_health_assessment',
-                                            'Initial Health Assessment',
+                                            "initial_health_assessment",
+                                            "Initial Health Assessment",
                                         ],
                                         [
-                                            'medical_concerns',
-                                            'Medical Concerns',
+                                            "medical_concerns",
+                                            "Medical Concerns",
                                         ],
                                         [
-                                            'treatment_required',
-                                            'Treatment Required',
+                                            "treatment_required",
+                                            "Treatment Required",
                                         ],
-                                        ['medications', 'Medications'],
-                                        ['medical_notes', 'Medical Notes'],
+                                        ["medications", "Medications"],
+                                        ["medical_notes", "Medical Notes"],
                                     ] as const
                                 ).map(([name, label]) => (
                                     <Field
@@ -871,7 +898,7 @@ function MedicalTab({ dog, editing, onDone }: EditableTabProps) {
                                             id={name}
                                             name={name}
                                             rows={2}
-                                            defaultValue={medical?.[name] ?? ''}
+                                            defaultValue={medical?.[name] ?? ""}
                                         />
                                     </Field>
                                 ))}
@@ -892,61 +919,61 @@ function MedicalTab({ dog, editing, onDone }: EditableTabProps) {
                     <DetailList
                         rows={[
                             [
-                                'Vaccinations',
+                                "Vaccinations",
                                 vaccinations.length === 0
-                                    ? 'No records'
-                                    : `${upToDate ? 'Up to date' : 'Overdue'}${
+                                    ? "No records"
+                                    : `${upToDate ? "Up to date" : "Overdue"}${
                                           lastVaccination
                                               ? ` (last: ${formatDate(lastVaccination.administered_date)})`
-                                              : ''
+                                              : ""
                                       }`,
                             ],
                             [
-                                'Spayed / Neutered',
+                                "Spayed / Neutered",
                                 medical?.spayed_neutered
                                     ? medical.spayed_neutered_date
                                         ? `Yes (${formatDate(medical.spayed_neutered_date)})`
-                                        : 'Yes'
-                                    : 'No',
+                                        : "Yes"
+                                    : "No",
                             ],
                             [
-                                'Microchipped',
+                                "Microchipped",
                                 identification?.microchip_number
                                     ? `Yes (${identification.microchip_number})`
-                                    : 'No',
+                                    : "No",
                             ],
                             [
-                                'PCC',
+                                "PCC",
                                 identification?.pcc_number
                                     ? `Yes (${formatDate(identification.pcc_registration_date)})`
-                                    : 'No',
+                                    : "No",
                             ],
                             [
-                                'Last Vet Check',
+                                "Last Vet Check",
                                 formatDate(medical?.last_vet_check_date),
                             ],
                             [
-                                'Next Vaccination',
+                                "Next Vaccination",
                                 formatDate(nextVaccinationDate(vaccinations)),
                             ],
                             [
-                                'Veterinary Clinic',
-                                medical?.veterinary_clinic ?? '—',
+                                "Veterinary Clinic",
+                                medical?.veterinary_clinic ?? "—",
                             ],
                             [
-                                'Initial Health Assessment',
-                                medical?.initial_health_assessment ?? '—',
+                                "Initial Health Assessment",
+                                medical?.initial_health_assessment ?? "—",
                             ],
                             [
-                                'Medical Concerns',
-                                medical?.medical_concerns ?? '—',
+                                "Medical Concerns",
+                                medical?.medical_concerns ?? "—",
                             ],
                             [
-                                'Treatment Required',
-                                medical?.treatment_required ?? '—',
+                                "Treatment Required",
+                                medical?.treatment_required ?? "—",
                             ],
-                            ['Medications', medical?.medications ?? 'None'],
-                            ['Medical Notes', medical?.medical_notes ?? '—'],
+                            ["Medications", medical?.medications ?? "None"],
+                            ["Medical Notes", medical?.medical_notes ?? "—"],
                         ]}
                     />
                 )}
@@ -982,7 +1009,7 @@ function MedicalTab({ dog, editing, onDone }: EditableTabProps) {
                                         {formatDate(v.next_due_date)}
                                     </TableCell>
                                     <TableCell>
-                                        {v.notes ?? v.expiry_annotation ?? '—'}
+                                        {v.notes ?? v.expiry_annotation ?? "—"}
                                     </TableCell>
                                     {canManage && (
                                         <TableCell>
@@ -1035,7 +1062,7 @@ function MedicalTab({ dog, editing, onDone }: EditableTabProps) {
                         size="sm"
                         variant="secondary"
                         className="mt-4"
-                        onClick={() => setTreatment('new')}
+                        onClick={() => setTreatment("new")}
                     >
                         <PlusIcon className="size-3.5" />
                         Add Treatment / Vaccination
@@ -1062,17 +1089,17 @@ function TreatmentModal({
     onClose,
 }: {
     dogId: number;
-    treatment: DogVaccination | 'new' | null;
+    treatment: DogVaccination | "new" | null;
     onClose: () => void;
 }) {
     const editing =
-        treatment !== null && treatment !== 'new' ? treatment : null;
+        treatment !== null && treatment !== "new" ? treatment : null;
 
     return (
         <Modal
             open={treatment !== null}
             onClose={onClose}
-            title={editing ? 'Edit treatment' : 'Add treatment / vaccination'}
+            title={editing ? "Edit treatment" : "Add treatment / vaccination"}
         >
             {treatment !== null && (
                 <Form
@@ -1139,7 +1166,7 @@ function TreatmentModal({
                                     id="treatment-notes"
                                     name="notes"
                                     rows={2}
-                                    defaultValue={editing?.notes ?? ''}
+                                    defaultValue={editing?.notes ?? ""}
                                 />
                             </Field>
                             <ModalActions
@@ -1157,7 +1184,7 @@ function TreatmentModal({
 function ModalActions({
     processing,
     onCancel,
-    label = 'Save',
+    label = "Save",
 }: {
     processing: boolean;
     onCancel: () => void;
@@ -1193,7 +1220,7 @@ function IdentificationTab({ dog, editing, onDone }: EditableTabProps) {
                                 <Input
                                     id="microchip_number"
                                     name="microchip_number"
-                                    defaultValue={id?.microchip_number ?? ''}
+                                    defaultValue={id?.microchip_number ?? ""}
                                 />
                             </Field>
                             <div>
@@ -1204,7 +1231,7 @@ function IdentificationTab({ dog, editing, onDone }: EditableTabProps) {
                                     id="microchip_date"
                                     name="microchip_date"
                                     type="date"
-                                    defaultValue={id?.microchip_date ?? ''}
+                                    defaultValue={id?.microchip_date ?? ""}
                                 />
                             </div>
                             <div>
@@ -1214,7 +1241,7 @@ function IdentificationTab({ dog, editing, onDone }: EditableTabProps) {
                                 <Input
                                     id="passport_number"
                                     name="passport_number"
-                                    defaultValue={id?.passport_number ?? ''}
+                                    defaultValue={id?.passport_number ?? ""}
                                 />
                             </div>
                             <div>
@@ -1224,7 +1251,7 @@ function IdentificationTab({ dog, editing, onDone }: EditableTabProps) {
                                 <Input
                                     id="pcc_number"
                                     name="pcc_number"
-                                    defaultValue={id?.pcc_number ?? ''}
+                                    defaultValue={id?.pcc_number ?? ""}
                                 />
                             </div>
                             <FormActions
@@ -1237,21 +1264,21 @@ function IdentificationTab({ dog, editing, onDone }: EditableTabProps) {
             ) : (
                 <DetailList
                     rows={[
-                        ['Microchip Number', id?.microchip_number ?? '—'],
+                        ["Microchip Number", id?.microchip_number ?? "—"],
                         [
-                            'Date of Microchipping',
+                            "Date of Microchipping",
                             formatDate(id?.microchip_date),
                         ],
-                        ['Chip Location', id?.microchip_location ?? '—'],
-                        ['Passport Number', id?.passport_number ?? '—'],
+                        ["Chip Location", id?.microchip_location ?? "—"],
+                        ["Passport Number", id?.passport_number ?? "—"],
                         [
-                            'Passport Expiry',
+                            "Passport Expiry",
                             formatDate(id?.passport_expiry_date),
                         ],
-                        ['PCC Number / Tag Number', id?.pcc_number ?? '—'],
+                        ["PCC Number / Tag Number", id?.pcc_number ?? "—"],
                         [
-                            'Supporting Documents',
-                            id?.supporting_documents_notes ?? '—',
+                            "Supporting Documents",
+                            id?.supporting_documents_notes ?? "—",
                         ],
                     ]}
                 />
@@ -1278,7 +1305,7 @@ function RescueHistoryTab({ dog, editing, onDone }: EditableTabProps) {
                                     id="date_received"
                                     name="date_received"
                                     type="date"
-                                    defaultValue={rescue?.date_received ?? ''}
+                                    defaultValue={rescue?.date_received ?? ""}
                                 />
                             </div>
                             <div>
@@ -1288,7 +1315,7 @@ function RescueHistoryTab({ dog, editing, onDone }: EditableTabProps) {
                                 <Input
                                     id="rescue_location"
                                     name="rescue_location"
-                                    defaultValue={rescue?.rescue_location ?? ''}
+                                    defaultValue={rescue?.rescue_location ?? ""}
                                 />
                             </div>
                             <div className="md:col-span-2">
@@ -1299,7 +1326,7 @@ function RescueHistoryTab({ dog, editing, onDone }: EditableTabProps) {
                                     id="how_found"
                                     name="how_found"
                                     rows={2}
-                                    defaultValue={rescue?.how_found ?? ''}
+                                    defaultValue={rescue?.how_found ?? ""}
                                 />
                             </div>
                             <div className="md:col-span-2">
@@ -1311,7 +1338,7 @@ function RescueHistoryTab({ dog, editing, onDone }: EditableTabProps) {
                                     name="initial_condition"
                                     rows={2}
                                     defaultValue={
-                                        rescue?.initial_condition ?? ''
+                                        rescue?.initial_condition ?? ""
                                     }
                                 />
                             </div>
@@ -1321,7 +1348,7 @@ function RescueHistoryTab({ dog, editing, onDone }: EditableTabProps) {
                                     id="intake_date"
                                     name="intake_date"
                                     type="date"
-                                    defaultValue={rescue?.intake_date ?? ''}
+                                    defaultValue={rescue?.intake_date ?? ""}
                                 />
                             </div>
                             <div className="md:col-span-2">
@@ -1332,7 +1359,7 @@ function RescueHistoryTab({ dog, editing, onDone }: EditableTabProps) {
                                     id="intake_notes"
                                     name="intake_notes"
                                     rows={2}
-                                    defaultValue={rescue?.intake_notes ?? ''}
+                                    defaultValue={rescue?.intake_notes ?? ""}
                                 />
                             </div>
                             <FormActions
@@ -1345,13 +1372,13 @@ function RescueHistoryTab({ dog, editing, onDone }: EditableTabProps) {
             ) : (
                 <DetailList
                     rows={[
-                        ['Date Rescued', formatDate(rescue?.date_received)],
-                        ['Location', rescue?.rescue_location ?? '—'],
-                        ['How They Were Found', rescue?.how_found ?? '—'],
-                        ['Initial Condition', rescue?.initial_condition ?? '—'],
-                        ['Intake Date', formatDate(rescue?.intake_date)],
-                        ['Intake Notes', rescue?.intake_notes ?? '—'],
-                        ['Rescue Story', rescue?.rescue_story ?? '—'],
+                        ["Date Rescued", formatDate(rescue?.date_received)],
+                        ["Location", rescue?.rescue_location ?? "—"],
+                        ["How They Were Found", rescue?.how_found ?? "—"],
+                        ["Initial Condition", rescue?.initial_condition ?? "—"],
+                        ["Intake Date", formatDate(rescue?.intake_date)],
+                        ["Intake Notes", rescue?.intake_notes ?? "—"],
+                        ["Rescue Story", rescue?.rescue_story ?? "—"],
                     ]}
                 />
             )}
@@ -1361,7 +1388,7 @@ function RescueHistoryTab({ dog, editing, onDone }: EditableTabProps) {
                 <PhotoGallery
                     dog={dog}
                     photos={(dog.photos ?? []).filter(
-                        (photo) => photo.kind === 'rescue',
+                        (photo) => photo.kind === "rescue",
                     )}
                     uploadKind="rescue"
                     emptyText="No rescue or intake photos yet"
@@ -1378,8 +1405,8 @@ function FosterHistoryTab({
     dog: Dog;
     placementHistory: PlacementHistoryEvent[];
 }) {
-    const canManage = useCan()('manage-placements');
-    const [editing, setEditing] = useState<DogFosterRecord | 'new' | null>(
+    const canManage = useCan()("manage-placements");
+    const [editing, setEditing] = useState<DogFosterRecord | "new" | null>(
         null,
     );
     const [closing, setClosing] = useState<DogFosterRecord | null>(null);
@@ -1391,7 +1418,7 @@ function FosterHistoryTab({
                 <SectionTitle
                     action={
                         canManage && (
-                            <Button size="sm" onClick={() => setEditing('new')}>
+                            <Button size="sm" onClick={() => setEditing("new")}>
                                 <PlusIcon className="size-3.5" />
                                 Add Foster Record
                             </Button>
@@ -1439,8 +1466,8 @@ function FosterHistoryTab({
                                     <TableCell className="capitalize">
                                         {f.foster_type}
                                     </TableCell>
-                                    <TableCell>{f.location ?? '—'}</TableCell>
-                                    <TableCell>{f.notes ?? '—'}</TableCell>
+                                    <TableCell>{f.location ?? "—"}</TableCell>
+                                    <TableCell>{f.notes ?? "—"}</TableCell>
                                     {canManage && (
                                         <TableCell>
                                             <RowActions>
@@ -1511,12 +1538,12 @@ function FosterHistoryTab({
                                         {event.type}
                                     </TableCell>
                                     <TableCell>
-                                        {event.location ?? '—'}
+                                        {event.location ?? "—"}
                                     </TableCell>
                                     <TableCell className="whitespace-nowrap">
                                         {formatDate(event.date)}
                                     </TableCell>
-                                    <TableCell>{event.notes ?? '—'}</TableCell>
+                                    <TableCell>{event.notes ?? "—"}</TableCell>
                                 </TableRow>
                             ))}
                             {placementHistory.length === 0 && (
@@ -1606,16 +1633,16 @@ function FosterModal({
     onClose,
 }: {
     dogId: number;
-    record: DogFosterRecord | 'new' | null;
+    record: DogFosterRecord | "new" | null;
     onClose: () => void;
 }) {
-    const editing = record !== null && record !== 'new' ? record : null;
+    const editing = record !== null && record !== "new" ? record : null;
 
     return (
         <Modal
             open={record !== null}
             onClose={onClose}
-            title={editing ? 'Edit foster placement' : 'Add foster placement'}
+            title={editing ? "Edit foster placement" : "Add foster placement"}
         >
             {record !== null && (
                 <Form
@@ -1639,7 +1666,7 @@ function FosterModal({
                                     name="foster_type"
                                     required
                                     defaultValue={
-                                        editing?.foster_type ?? 'local'
+                                        editing?.foster_type ?? "local"
                                     }
                                 >
                                     <option value="local">Local</option>
@@ -1668,7 +1695,7 @@ function FosterModal({
                                 <Input
                                     id="foster-location"
                                     name="location"
-                                    defaultValue={editing?.location ?? ''}
+                                    defaultValue={editing?.location ?? ""}
                                 />
                             </Field>
                             <Field
@@ -1714,7 +1741,7 @@ function FosterModal({
                                     id="foster-notes"
                                     name="notes"
                                     rows={2}
-                                    defaultValue={editing?.notes ?? ''}
+                                    defaultValue={editing?.notes ?? ""}
                                 />
                             </Field>
                             <ModalActions
@@ -1744,8 +1771,8 @@ function NotAdoptedNotice({ dog }: { dog: Dog }) {
 }
 
 function AdoptionHistoryTab({ dog }: { dog: Dog }) {
-    const canManage = useCan()('manage-placements');
-    const [editing, setEditing] = useState<DogAdoptionRecord | 'new' | null>(
+    const canManage = useCan()("manage-placements");
+    const [editing, setEditing] = useState<DogAdoptionRecord | "new" | null>(
         null,
     );
     const records = dog.adoption_records ?? [];
@@ -1755,7 +1782,7 @@ function AdoptionHistoryTab({ dog }: { dog: Dog }) {
             <SectionTitle
                 action={
                     canManage && (
-                        <Button size="sm" onClick={() => setEditing('new')}>
+                        <Button size="sm" onClick={() => setEditing("new")}>
                             <PlusIcon className="size-3.5" />
                             Record Adoption
                         </Button>
@@ -1802,12 +1829,12 @@ function AdoptionHistoryTab({ dog }: { dog: Dog }) {
                                         )}
                                     </TableCell>
                                     <TableCell>
-                                        {a.adopter_location ?? '—'}
+                                        {a.adopter_location ?? "—"}
                                     </TableCell>
                                     <TableCell className="whitespace-nowrap">
                                         {a.return_date ? (
                                             <Badge tone="warning">
-                                                Returned{' '}
+                                                Returned{" "}
                                                 {formatDate(a.return_date)}
                                             </Badge>
                                         ) : (
@@ -1829,8 +1856,8 @@ function AdoptionHistoryTab({ dog }: { dog: Dog }) {
                                                 >
                                                     <PencilIcon className="size-3.5" />
                                                     {a.return_date
-                                                        ? 'Edit'
-                                                        : 'Edit / record return'}
+                                                        ? "Edit"
+                                                        : "Edit / record return"}
                                                 </Button>
                                             </RowActions>
                                         </TableCell>
@@ -1857,19 +1884,19 @@ function AdoptionModal({
     onClose,
 }: {
     dogId: number;
-    record: DogAdoptionRecord | 'new' | null;
+    record: DogAdoptionRecord | "new" | null;
     onClose: () => void;
 }) {
-    const editing = record !== null && record !== 'new' ? record : null;
+    const editing = record !== null && record !== "new" ? record : null;
 
     return (
         <Modal
             open={record !== null}
             onClose={onClose}
-            title={editing ? 'Edit adoption record' : 'Record adoption'}
+            title={editing ? "Edit adoption record" : "Record adoption"}
             description={
                 editing
-                    ? 'To record a return, fill in the return date and reason. The dog will be marked for rehoming.'
+                    ? "To record a return, fill in the return date and reason. The dog will be marked for rehoming."
                     : undefined
             }
             size="lg"
@@ -1896,7 +1923,7 @@ function AdoptionModal({
                                     name="adoption_type"
                                     required
                                     defaultValue={
-                                        editing?.adoption_type ?? 'local'
+                                        editing?.adoption_type ?? "local"
                                     }
                                 >
                                     <option value="local">Local (UAE)</option>
@@ -1941,7 +1968,7 @@ function AdoptionModal({
                                     id="adopter_contact"
                                     name="adopter_contact"
                                     defaultValue={
-                                        editing?.adopter_contact ?? ''
+                                        editing?.adopter_contact ?? ""
                                     }
                                 />
                             </Field>
@@ -1955,7 +1982,7 @@ function AdoptionModal({
                                     id="adopter_location"
                                     name="adopter_location"
                                     defaultValue={
-                                        editing?.adopter_location ?? ''
+                                        editing?.adopter_location ?? ""
                                     }
                                 />
                             </Field>
@@ -1969,7 +1996,7 @@ function AdoptionModal({
                                     id="adoption-notes"
                                     name="notes"
                                     rows={2}
-                                    defaultValue={editing?.notes ?? ''}
+                                    defaultValue={editing?.notes ?? ""}
                                 />
                             </Field>
                             {editing && (
@@ -1998,7 +2025,7 @@ function AdoptionModal({
                                             id="return_reason"
                                             name="return_reason"
                                             defaultValue={
-                                                editing.return_reason ?? ''
+                                                editing.return_reason ?? ""
                                             }
                                         />
                                     </Field>

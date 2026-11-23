@@ -1,4 +1,4 @@
-import { destroy } from '@/actions/App/Http/Controllers/Auth/AuthenticatedSessionController';
+import { destroy } from "@/actions/App/Http/Controllers/Auth/AuthenticatedSessionController";
 import {
     AlertIcon,
     ArchiveIcon,
@@ -18,26 +18,27 @@ import {
     MoonIcon,
     PawIcon,
     PlaneIcon,
+    PlusIcon,
     ReturnIcon,
     SunIcon,
     UsersIcon,
     type IconProps,
-} from '@/components/icons';
-import { AppLogo } from '@/components/app-logo';
-import { UserAvatar } from '@/components/user-avatar';
-import { useAppearance } from '@/lib/appearance';
-import { useCan } from '@/lib/permissions';
-import { cn } from '@/lib/utils';
-import { dashboard, home } from '@/routes';
-import adoptionRequestsRoutes from '@/routes/adoption-requests';
-import alertsRoutes from '@/routes/alerts';
-import dogsRoutes from '@/routes/dogs';
-import reportsRoutes from '@/routes/reports';
-import settingsRoutes from '@/routes/settings';
-import type { Auth, User } from '@/types/auth';
-import type { DogStatus } from '@/types/dog';
-import { Form, Link, usePage } from '@inertiajs/react';
-import { type ComponentType, type ReactNode, useState } from 'react';
+} from "@/components/icons";
+import { AppLogo } from "@/components/app-logo";
+import { UserAvatar } from "@/components/user-avatar";
+import { useAppearance } from "@/lib/appearance";
+import { useCan } from "@/lib/permissions";
+import { cn } from "@/lib/utils";
+import { dashboard, home } from "@/routes";
+import adoptionRequestsRoutes from "@/routes/adoption-requests";
+import alertsRoutes from "@/routes/alerts";
+import dogsRoutes from "@/routes/dogs";
+import reportsRoutes from "@/routes/reports";
+import settingsRoutes from "@/routes/settings";
+import type { Auth, User } from "@/types/auth";
+import type { DogStatus } from "@/types/dog";
+import { Form, Link, usePage } from "@inertiajs/react";
+import { type ComponentType, type ReactNode, useState } from "react";
 
 interface NavItem {
     label: string;
@@ -53,25 +54,25 @@ const statusNavItems: {
     label: string;
     icon: ComponentType<IconProps>;
 }[] = [
-    { status: 'at_scas', label: 'At SCAS', icon: BuildingIcon },
-    { status: 'local_foster', label: 'Local Foster', icon: HomeIcon },
+    { status: "at_scas", label: "At SCAS", icon: BuildingIcon },
+    { status: "local_foster", label: "Local Foster", icon: HomeIcon },
     {
-        status: 'international_foster',
-        label: 'International Foster',
+        status: "international_foster",
+        label: "International Foster",
         icon: GlobeIcon,
     },
-    { status: 'adopted_uae', label: 'Adopted in the UAE', icon: HeartIcon },
+    { status: "adopted_uae", label: "Adopted in the UAE", icon: HeartIcon },
     {
-        status: 'adopted_internationally',
-        label: 'Adopted Internationally',
+        status: "adopted_internationally",
+        label: "Adopted Internationally",
         icon: PlaneIcon,
     },
     {
-        status: 'returned_rehoming',
-        label: 'Returned / Rehoming',
+        status: "returned_rehoming",
+        label: "Returned / Rehoming",
         icon: ReturnIcon,
     },
-    { status: 'memorial', label: 'Memorial', icon: FlowerIcon },
+    { status: "memorial", label: "Memorial", icon: FlowerIcon },
 ];
 
 interface SidebarProps {
@@ -79,14 +80,14 @@ interface SidebarProps {
     user: User;
     onToggle: () => void;
     /** "rail" docks beside the page on desktop; "drawer" slides over it on small screens. */
-    variant?: 'rail' | 'drawer';
+    variant?: "rail" | "drawer";
 }
 
 export function Sidebar({
     open,
     user,
     onToggle,
-    variant = 'rail',
+    variant = "rail",
 }: SidebarProps) {
     const { url, props } = usePage<{
         auth: Auth;
@@ -95,52 +96,62 @@ export function Sidebar({
     const can = useCan();
     const currentUrl = new URL(url, window.location.origin);
     const path = currentUrl.pathname;
-    const currentStatus = currentUrl.searchParams.get('status');
+    const currentStatus = currentUrl.searchParams.get("status");
     const isShowingArchived =
-        path === '/dogs' && currentUrl.searchParams.get('archived') === 'only';
+        path === "/dogs" && currentUrl.searchParams.get("archived") === "only";
 
     const mainItems: NavItem[] = [
         {
-            label: 'Dashboard',
+            label: "Dashboard",
             href: dashboard.url(),
             icon: DashboardIcon,
-            active: path === '/dashboard',
+            active: path === "/dashboard",
         },
         {
-            label: 'All Dogs',
+            label: "All Dogs",
             href: dogsRoutes.index.url(),
             icon: PawIcon,
             active:
-                path.startsWith('/dogs') &&
-                path !== '/dogs/create' &&
+                path.startsWith("/dogs") &&
+                path !== "/dogs/create" &&
                 !currentStatus &&
                 !isShowingArchived,
         },
+        ...(can("manage-dogs")
+            ? [
+                  {
+                      label: "Add New Dog",
+                      href: dogsRoutes.create.url(),
+                      icon: PlusIcon,
+                      active: path === "/dogs/create",
+                  },
+              ]
+            : []),
         {
-            label: 'Alerts',
+            label: "Alerts",
             href: alertsRoutes.index.url(),
             icon: AlertIcon,
-            active: path === '/alerts',
+            active: path === "/alerts",
         },
         {
-            label: 'Reports',
+            label: "Reports",
             href: reportsRoutes.index.url(),
             icon: FileIcon,
-            active: path.startsWith('/reports'),
+            active: path.startsWith("/reports"),
         },
         {
-            label: 'Archived',
-            href: dogsRoutes.index.url({ query: { archived: 'only' } }),
+            label: "Archived",
+            href: dogsRoutes.index.url({ query: { archived: "only" } }),
             icon: ArchiveIcon,
             active: isShowingArchived,
         },
-        ...(can('manage-placements')
+        ...(can("manage-placements")
             ? [
                   {
-                      label: 'Adoption Requests',
+                      label: "Adoption Requests",
                       href: adoptionRequestsRoutes.index.url(),
                       icon: HeartIcon,
-                      active: path === '/adoption-requests',
+                      active: path === "/adoption-requests",
                       badge: props.newAdoptionRequests,
                   },
               ]
@@ -151,37 +162,37 @@ export function Sidebar({
         label: item.label,
         href: dogsRoutes.index.url({ query: { status: item.status } }),
         icon: item.icon,
-        active: path === '/dogs' && currentStatus === item.status,
+        active: path === "/dogs" && currentStatus === item.status,
     }));
 
     const adminItems: NavItem[] = [
-        ...(can('manage-users')
+        ...(can("manage-users")
             ? [
                   {
-                      label: 'Users',
+                      label: "Users",
                       href: settingsRoutes.users.index.url(),
                       icon: UsersIcon,
-                      active: path === '/settings/users',
+                      active: path === "/settings/users",
                   },
               ]
             : []),
-        ...(can('manage-backups')
+        ...(can("manage-backups")
             ? [
                   {
-                      label: 'Backups',
+                      label: "Backups",
                       href: settingsRoutes.backups.index.url(),
                       icon: FolderIcon,
-                      active: path === '/settings/backups',
+                      active: path === "/settings/backups",
                   },
               ]
             : []),
-        ...(can('view-audit-log')
+        ...(can("view-audit-log")
             ? [
                   {
-                      label: 'System Logs',
+                      label: "System Logs",
                       href: settingsRoutes.logs.index.url(),
                       icon: HistoryIcon,
-                      active: path === '/settings/logs',
+                      active: path === "/settings/logs",
                   },
               ]
             : []),
@@ -190,9 +201,9 @@ export function Sidebar({
     return (
         <aside
             className={cn(
-                'relative flex h-full shrink-0 flex-col overflow-hidden bg-linear-to-b from-brand-900 to-brand-950 text-brand-50 dark:border-r dark:border-white/5 dark:from-brand-950 dark:to-neutral-950',
-                variant === 'rail' && 'transition-[width] duration-200',
-                open ? (variant === 'rail' ? 'w-64' : 'w-72') : 'w-16',
+                "relative flex h-full shrink-0 flex-col overflow-hidden bg-linear-to-b from-brand-900 to-brand-950 text-brand-50 dark:border-r dark:border-white/5 dark:from-brand-950 dark:to-neutral-950",
+                variant === "rail" && "transition-[width] duration-200",
+                open ? (variant === "rail" ? "w-64" : "w-72") : "w-16",
             )}
         >
             <div
@@ -211,16 +222,16 @@ export function Sidebar({
 
             <div
                 className={cn(
-                    'relative flex items-center gap-3 border-b border-white/10 px-3 py-4',
-                    !open && 'flex-col gap-2',
+                    "relative flex items-center gap-3 border-b border-white/10 px-3 py-4",
+                    !open && "flex-col gap-2",
                 )}
             >
                 <Link
                     href={home.url()}
                     title="Go to the landing page"
                     className={cn(
-                        'group flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
-                        open && 'flex-1',
+                        "group flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
+                        open && "flex-1",
                     )}
                 >
                     <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-lg ring-4 shadow-black/20 ring-white/10 transition-transform group-hover:scale-105">
@@ -241,14 +252,14 @@ export function Sidebar({
                     onClick={onToggle}
                     className="rounded-lg p-1.5 text-brand-200 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white"
                     aria-label={
-                        variant === 'drawer'
-                            ? 'Close menu'
+                        variant === "drawer"
+                            ? "Close menu"
                             : open
-                              ? 'Collapse sidebar'
-                              : 'Expand sidebar'
+                              ? "Collapse sidebar"
+                              : "Expand sidebar"
                     }
                 >
-                    {variant === 'drawer' ? (
+                    {variant === "drawer" ? (
                         <CloseIcon className="size-4" />
                     ) : (
                         <MenuIcon className="size-4" />
@@ -273,16 +284,16 @@ export function Sidebar({
             <div className="relative border-t border-white/10 p-2.5">
                 <div
                     className={cn(
-                        'flex items-center gap-2 rounded-xl bg-white/[0.07] p-2 ring-1 ring-white/10',
-                        !open && 'flex-col',
+                        "flex items-center gap-2 rounded-xl bg-white/[0.07] p-2 ring-1 ring-white/10",
+                        !open && "flex-col",
                     )}
                 >
                     <Link
                         href={settingsRoutes.profile.edit.url()}
                         title="My profile & settings"
                         className={cn(
-                            'flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white',
-                            path === '/settings/profile' && 'bg-white/10',
+                            "flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white",
+                            path === "/settings/profile" && "bg-white/10",
                         )}
                     >
                         <UserAvatar
@@ -300,7 +311,7 @@ export function Sidebar({
                             </span>
                         )}
                     </Link>
-                    <div className={cn('flex gap-1', !open && 'flex-col')}>
+                    <div className={cn("flex gap-1", !open && "flex-col")}>
                         <DarkModeToggle />
                         <Form action={destroy()} className="flex">
                             {({ processing }) => (
@@ -309,7 +320,7 @@ export function Sidebar({
                                     disabled={processing}
                                     className={cn(
                                         footerButtonClasses,
-                                        'hover:bg-red-500/80',
+                                        "hover:bg-red-500/80",
                                     )}
                                     title="Log out"
                                     aria-label="Log out"
@@ -326,7 +337,7 @@ export function Sidebar({
 }
 
 const footerButtonClasses =
-    'flex items-center justify-center rounded-lg p-2 text-brand-100 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-white disabled:opacity-50';
+    "flex items-center justify-center rounded-lg p-2 text-brand-100 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-white disabled:opacity-50";
 
 function DarkModeToggle() {
     const { isDark, setAppearance } = useAppearance();
@@ -334,10 +345,10 @@ function DarkModeToggle() {
     return (
         <button
             type="button"
-            onClick={() => setAppearance(isDark ? 'light' : 'dark')}
-            className={cn(footerButtonClasses, 'hover:bg-white/15')}
-            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            onClick={() => setAppearance(isDark ? "light" : "dark")}
+            className={cn(footerButtonClasses, "hover:bg-white/15")}
+            title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
         >
             {isDark ? (
                 <SunIcon className="size-4" />
@@ -381,10 +392,10 @@ function NavList({ items, open }: { items: NavItem[]; open: boolean }) {
                         prefetch
                         title={item.label}
                         className={cn(
-                            'group relative flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] text-brand-100/85 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white',
+                            "group relative flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] text-brand-100/85 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white",
                             item.active &&
-                                'bg-white/[0.14] font-medium text-white shadow-sm ring-1 ring-white/10',
-                            !open && 'justify-center px-0',
+                                "bg-white/[0.14] font-medium text-white shadow-sm ring-1 ring-white/10",
+                            !open && "justify-center px-0",
                         )}
                     >
                         {item.active && (
@@ -392,10 +403,10 @@ function NavList({ items, open }: { items: NavItem[]; open: boolean }) {
                         )}
                         <item.icon
                             className={cn(
-                                'size-[18px] shrink-0',
+                                "size-[18px] shrink-0",
                                 item.active
-                                    ? 'text-brand-200'
-                                    : 'text-brand-300/80 group-hover:text-brand-200',
+                                    ? "text-brand-200"
+                                    : "text-brand-300/80 group-hover:text-brand-200",
                             )}
                         />
                         {open && (
@@ -406,10 +417,10 @@ function NavList({ items, open }: { items: NavItem[]; open: boolean }) {
                         {item.badge !== undefined && item.badge > 0 && (
                             <span
                                 className={cn(
-                                    'rounded-full bg-rose-500 text-[10px] leading-none font-bold text-white shadow-sm',
+                                    "rounded-full bg-rose-500 text-[10px] leading-none font-bold text-white shadow-sm",
                                     open
-                                        ? 'px-1.5 py-1'
-                                        : 'absolute top-0.5 right-1 size-2 p-0 text-transparent',
+                                        ? "px-1.5 py-1"
+                                        : "absolute top-0.5 right-1 size-2 p-0 text-transparent",
                                 )}
                                 aria-label={`${item.badge} new`}
                             >
@@ -445,8 +456,8 @@ function StatusGroup({ items, open }: { items: NavItem[]; open: boolean }) {
                 By Status
                 <ChevronDownIcon
                     className={cn(
-                        'size-3.5 transition-transform',
-                        !expanded && '-rotate-90',
+                        "size-3.5 transition-transform",
+                        !expanded && "-rotate-90",
                     )}
                 />
             </button>

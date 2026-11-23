@@ -2,15 +2,15 @@
 
 namespace App\Http\Requests\Dogs;
 
-use App\Enums\DogStatus;
-use App\Enums\EnergyLevel;
-use App\Enums\Gender;
-use App\Enums\Size;
-use App\Enums\Species;
-use App\Enums\TrainingLevel;
+use App\Support\DogRegister\DogRegisterExport;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
+/**
+ * A new dog entered by hand, in the same columns and wording as a row of the
+ * client's Dog Register, so it is saved exactly like an imported row.
+ */
 class DogStoreRequest extends FormRequest
 {
     /**
@@ -22,12 +22,12 @@ class DogStoreRequest extends FormRequest
     }
 
     /**
-     * New dogs are at SCAS unless the form says otherwise.
+     * Dog IDs are stored in upper case, as the importer does.
      */
     protected function prepareForValidation(): void
     {
-        if (blank($this->input('current_status'))) {
-            $this->merge(['current_status' => DogStatus::AtScas->value]);
+        if (filled($this->input('scas_id'))) {
+            $this->merge(['scas_id' => Str::upper(Str::squish((string) $this->input('scas_id')))]);
         }
     }
 
@@ -39,60 +39,44 @@ class DogStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Basic Information
+            'scas_id' => ['nullable', 'string', 'max:255', 'regex:/^SCAS-\d+$/', Rule::unique('dogs', 'scas_id')],
             'name' => ['required', 'string', 'max:255'],
-            'species' => ['required', Rule::enum(Species::class)],
-            'breed' => ['required', 'string', 'max:255'],
-            'colour_markings' => ['nullable', 'string', 'max:255'],
-            'gender' => ['required', Rule::enum(Gender::class)],
-            'size' => ['required', Rule::enum(Size::class)],
+            'publish_to_bot' => $this->choice('Publish to bot'),
+            'adoption_status' => $this->choice('Adoption status'),
+            'foster_status' => $this->choice('Foster status'),
+            'gender' => $this->choice('Sex'),
+            'breed' => ['nullable', 'string', 'max:255'],
             'date_of_birth' => ['nullable', 'date', 'before_or_equal:today'],
-            'date_of_birth_is_approximate' => ['boolean'],
-            'estimated_age_notes' => ['nullable', 'string', 'max:255'],
+            'birth_date_basis' => $this->choice('Birth date basis'),
+            'size' => $this->choice('Current size'),
+            'expected_adult_size' => $this->choice('Expected adult size'),
+            'weight_kg' => ['nullable', 'numeric', 'gt:0', 'lt:1000'],
+            'weighed_on' => ['nullable', 'date', 'before_or_equal:today'],
+            'energy_level' => $this->choice('Energy level'),
+            'personality_description' => ['nullable', 'string', 'max:65535'],
+            'children_assessment' => $this->choice('Children assessment'),
+            'children_observations' => ['nullable', 'string', 'max:65535'],
+            'dogs_assessment' => $this->choice('Dogs assessment'),
+            'dogs_observations' => ['nullable', 'string', 'max:65535'],
+            'cats_assessment' => $this->choice('Cats assessment'),
+            'cats_observations' => ['nullable', 'string', 'max:65535'],
+            'home_requirements' => ['nullable', 'string', 'max:65535'],
+            'owner_experience' => $this->choice('Owner experience'),
+            'alone_time_observations' => ['nullable', 'string', 'max:65535'],
+            'house_training' => $this->choice('House training'),
+            'lead_walking' => $this->choice('Lead walking'),
+            'basic_commands_notes' => ['nullable', 'string', 'max:65535'],
+            'vaccination_status' => $this->choice('Vaccination status'),
+            'neutering_status' => $this->choice('Neutering status'),
+            'microchip_status' => $this->choice('Microchip status'),
+            'care_summary' => ['nullable', 'string', 'max:65535'],
+            'feeding_guidance' => ['nullable', 'string', 'max:65535'],
+            'known_background' => ['nullable', 'string', 'max:65535'],
+            'register_photo_url' => ['nullable', 'url:http,https', 'max:2048'],
+            'profile_url' => ['nullable', 'url:http,https', 'max:2048'],
+            'last_reviewed_on' => ['nullable', 'date'],
+            'reviewed_by' => ['nullable', 'string', 'max:255'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
-
-            // Placement
-            'current_status' => ['required', Rule::enum(DogStatus::class)],
-            'current_location' => ['nullable', 'string', 'max:255'],
-
-            // Personality & Behaviour
-            'personality_description' => ['nullable', 'string'],
-            'energy_level' => ['nullable', Rule::enum(EnergyLevel::class)],
-            'temperament' => ['nullable', 'string'],
-            'good_with_dogs' => ['nullable', 'boolean'],
-            'good_with_cats' => ['nullable', 'boolean'],
-            'good_with_children' => ['nullable', 'boolean'],
-            'good_with_adults' => ['nullable', 'boolean'],
-            'training_level' => ['nullable', Rule::enum(TrainingLevel::class)],
-            'potty_trained' => ['nullable', 'boolean'],
-            'leash_trained' => ['nullable', 'boolean'],
-            'basic_commands_notes' => ['nullable', 'string'],
-            'behavioural_notes' => ['nullable', 'string'],
-            'special_requirements' => ['nullable', 'string'],
-
-            // Rescue & Intake
-            'rescue_intake.date_received' => ['nullable', 'date'],
-            'rescue_intake.rescue_location' => ['nullable', 'string', 'max:255'],
-            'rescue_intake.how_found' => ['nullable', 'string'],
-            'rescue_intake.initial_condition' => ['nullable', 'string'],
-            'rescue_intake.source_of_intake' => ['nullable', 'string', 'max:255'],
-            'rescue_intake.previous_owner_surrender_details' => ['nullable', 'string'],
-            'rescue_intake.intake_date' => ['nullable', 'date'],
-            'rescue_intake.intake_notes' => ['nullable', 'string'],
-            'rescue_intake.rescue_story' => ['nullable', 'string'],
-
-            // Initial Medical Information
-            'medical.spayed_neutered' => ['nullable', 'boolean'],
-            'medical.spayed_neutered_date' => ['nullable', 'date'],
-            'medical.veterinary_clinic' => ['nullable', 'string', 'max:255'],
-            'medical.initial_health_assessment' => ['nullable', 'string'],
-            'medical.medical_concerns' => ['nullable', 'string'],
-            'medical.treatment_required' => ['nullable', 'string'],
-
-            // Identification
-            'identification.microchip_number' => ['nullable', 'string', 'max:255', Rule::unique('dog_identifications', 'microchip_number')],
-            'identification.microchip_date' => ['nullable', 'date'],
-            'identification.microchip_location' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -102,7 +86,18 @@ class DogStoreRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'identification.microchip_number.unique' => 'This microchip number is already registered to another dog.',
+            'scas_id.regex' => 'The Dog ID must be in the SCAS-### format.',
+            'scas_id.unique' => 'This Dog ID is already used by another dog.',
         ];
+    }
+
+    /**
+     * A field limited to the register's dropdown choices for a column.
+     *
+     * @return list<mixed>
+     */
+    private function choice(string $column): array
+    {
+        return ['nullable', 'string', Rule::in(DogRegisterExport::DROPDOWNS[$column])];
     }
 }
