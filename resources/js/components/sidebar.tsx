@@ -18,7 +18,6 @@ import {
     MoonIcon,
     PawIcon,
     PlaneIcon,
-    PlusIcon,
     ReturnIcon,
     SunIcon,
     UsersIcon,
@@ -113,20 +112,9 @@ export function Sidebar({
             icon: PawIcon,
             active:
                 path.startsWith('/dogs') &&
-                path !== '/dogs/create' &&
                 !currentStatus &&
                 !isShowingArchived,
         },
-        ...(can('manage-dogs')
-            ? [
-                  {
-                      label: 'Add New Dog',
-                      href: dogsRoutes.create.url(),
-                      icon: PlusIcon,
-                      active: path === '/dogs/create',
-                  },
-              ]
-            : []),
         {
             label: 'Alerts',
             href: alertsRoutes.index.url(),
