@@ -1,13 +1,13 @@
-import { DogAvatar } from "@/components/dogs/dog-avatar";
+import { DogAvatar } from '@/components/dogs/dog-avatar';
 import {
     FilterPanel,
     filterValues,
     visitDogList,
     type DogFilters,
     type MultiFilterKey,
-} from "@/components/dogs/filter-panel";
-import { RegisterImport } from "@/components/dogs/register-import";
-import { StatusBadge } from "@/components/dogs/status-badge";
+} from '@/components/dogs/filter-panel';
+import { RegisterImport } from '@/components/dogs/register-import';
+import { StatusBadge } from '@/components/dogs/status-badge';
 import {
     AlertIcon,
     ArchiveIcon,
@@ -19,14 +19,14 @@ import {
     ResetIcon,
     SearchIcon,
     TrashIcon,
-} from "@/components/icons";
-import { PageHeader } from "@/components/page-header";
-import { Badge } from "@/components/ui/badge";
-import { buttonClasses } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { ConfirmButton } from "@/components/ui/confirm-button";
-import { Pagination } from "@/components/ui/pagination";
+} from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
+import { Badge } from '@/components/ui/badge';
+import { buttonClasses } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { ConfirmButton } from '@/components/ui/confirm-button';
+import { Pagination } from '@/components/ui/pagination';
 import {
     Table,
     TableBody,
@@ -34,11 +34,11 @@ import {
     TableHead,
     TableHeaderCell,
     TableRow,
-} from "@/components/ui/table";
-import { AuthenticatedLayout } from "@/layouts/authenticated-layout";
-import { useCan } from "@/lib/permissions";
-import { cn } from "@/lib/utils";
-import dogsRoutes from "@/routes/dogs";
+} from '@/components/ui/table';
+import { AuthenticatedLayout } from '@/layouts/authenticated-layout';
+import { useCan } from '@/lib/permissions';
+import { cn } from '@/lib/utils';
+import dogsRoutes from '@/routes/dogs';
 import {
     formatAge,
     formatDate,
@@ -46,16 +46,16 @@ import {
     type Dog,
     type Option,
     type Paginated,
-} from "@/types/dog";
-import { Head, Link, router, usePage } from "@inertiajs/react";
+} from '@/types/dog';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     type FormEvent,
     type ReactElement,
     useEffect,
     useRef,
     useState,
-} from "react";
-import { createPortal } from "react-dom";
+} from 'react';
+import { createPortal } from 'react-dom';
 
 interface DogsIndexProps {
     dogs: Paginated<Dog>;
@@ -76,10 +76,10 @@ export default function DogsIndex({
 }: DogsIndexProps) {
     const { url } = usePage();
     const can = useCan();
-    const [query, setQuery] = useState(filters.q ?? "");
+    const [query, setQuery] = useState(filters.q ?? '');
     const [panelOpen, setPanelOpen] = useState(
-        new URL(url, window.location.origin).searchParams.get("panel") ===
-            "filters",
+        new URL(url, window.location.origin).searchParams.get('panel') ===
+            'filters',
     );
 
     const hasActiveFilters = Object.values(filters).some(
@@ -92,7 +92,7 @@ export default function DogsIndex({
     }
 
     function resetAll() {
-        setQuery("");
+        setQuery('');
         visitDogList({});
     }
 
@@ -100,7 +100,7 @@ export default function DogsIndex({
         const selected = filterValues(filters[key]);
 
         if (selected.length === 0) {
-            return "All";
+            return 'All';
         }
 
         if (selected.length === 1) {
@@ -114,14 +114,14 @@ export default function DogsIndex({
     }
 
     const pills: { key: MultiFilterKey; label: string; options: Option[] }[] = [
-        { key: "status", label: "Status", options: statusOptions },
-        { key: "placement", label: "Placement", options: placementOptions },
-        { key: "gender", label: "Gender", options: genderOptions },
-        { key: "size", label: "Size", options: sizeOptions },
+        { key: 'status', label: 'Status', options: statusOptions },
+        { key: 'placement', label: 'Placement', options: placementOptions },
+        { key: 'gender', label: 'Gender', options: genderOptions },
+        { key: 'size', label: 'Size', options: sizeOptions },
     ];
 
-    const showingArchived = filters.archived === "only";
-    const canDelete = can("manage-dogs");
+    const showingArchived = filters.archived === 'only';
+    const canDelete = can('manage-dogs');
     const [selectedIds, setSelectedIds] = useState<number[]>([]);
     const visibleIds = dogs.data.map((dog) => dog.id);
     const selected = selectedIds.filter((id) => visibleIds.includes(id));
@@ -142,24 +142,24 @@ export default function DogsIndex({
 
     return (
         <>
-            <Head title={showingArchived ? "Archived Records" : "All Dogs"} />
+            <Head title={showingArchived ? 'Archived Records' : 'All Dogs'} />
 
             <PageHeader
-                title={showingArchived ? "Archived Records" : "All Dogs"}
+                title={showingArchived ? 'Archived Records' : 'All Dogs'}
                 icon={showingArchived ? ArchiveIcon : PawIcon}
                 description={
                     showingArchived
-                        ? "Dogs whose records have been archived. Archived dogs are hidden from other lists and statistics."
-                        : "Complete database of all dogs registered with SCAS."
+                        ? 'Dogs whose records have been archived. Archived dogs are hidden from other lists and statistics.'
+                        : 'Complete database of all dogs registered with SCAS.'
                 }
                 actions={
-                    can("manage-dogs") && (
+                    can('manage-dogs') && (
                         <div className="flex flex-col items-stretch gap-2">
                             <Link
                                 href={dogsRoutes.create.url()}
                                 className={cn(
-                                    buttonClasses("primary", "sm"),
-                                    "w-full",
+                                    buttonClasses('primary', 'sm'),
+                                    'w-full',
                                 )}
                             >
                                 <PlusIcon className="size-3.5" />
@@ -195,10 +195,10 @@ export default function DogsIndex({
                         type="button"
                         onClick={() => setPanelOpen(true)}
                         className={cn(
-                            "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs transition-colors",
+                            'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs transition-colors',
                             filterValues(filters[pill.key]).length > 0
-                                ? "border-brand-300 bg-brand-50 text-brand-800 dark:border-brand-700 dark:bg-brand-950 dark:text-brand-200"
-                                : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200",
+                                ? 'border-brand-300 bg-brand-50 text-brand-800 dark:border-brand-700 dark:bg-brand-950 dark:text-brand-200'
+                                : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200',
                         )}
                     >
                         <span className="font-medium">{pill.label}:</span>
@@ -290,16 +290,16 @@ export default function DogsIndex({
                     <ConfirmButton
                         action={dogsRoutes.bulkDestroy()}
                         data={{ ids: selected }}
-                        title={`Delete ${selected.length} ${selected.length === 1 ? "dog" : "dogs"}?`}
+                        title={`Delete ${selected.length} ${selected.length === 1 ? 'dog' : 'dogs'}?`}
                         message={
                             <>
-                                This permanently deletes the selected{" "}
-                                {selected.length === 1 ? "dog" : "dogs"} with
+                                This permanently deletes the selected{' '}
+                                {selected.length === 1 ? 'dog' : 'dogs'} with
                                 all medical, placement and identification
                                 records, documents and photos. This cannot be
                                 undone.
                                 {!showingArchived &&
-                                    " To only hide a dog from lists, archive it instead."}
+                                    ' To only hide a dog from lists, archive it instead.'}
                             </>
                         }
                         confirmLabel="Delete permanently"
@@ -376,7 +376,7 @@ export default function DogsIndex({
                                     {dog.scas_id}
                                 </TableCell>
                                 <TableCell className="capitalize">
-                                    {dog.gender ?? "—"}
+                                    {dog.gender ?? '—'}
                                 </TableCell>
                                 <TableCell className="whitespace-nowrap">
                                     {formatAge(dog.date_of_birth)}
@@ -395,10 +395,10 @@ export default function DogsIndex({
                                     </div>
                                 </TableCell>
                                 <TableCell>
-                                    {placementLabel(dog.current_status) ?? "—"}
+                                    {placementLabel(dog.current_status) ?? '—'}
                                 </TableCell>
                                 <TableCell>
-                                    {dog.current_location ?? "—"}
+                                    {dog.current_location ?? '—'}
                                 </TableCell>
                                 <TableCell className="whitespace-nowrap">
                                     {formatDate(dog.updated_at)}
@@ -477,38 +477,38 @@ function ExportMenu() {
             }
         };
         const closeOnEscape = (event: KeyboardEvent) => {
-            if (event.key === "Escape") {
+            if (event.key === 'Escape') {
                 setPosition(null);
                 buttonRef.current?.focus();
             }
         };
         const closeMenu = () => setPosition(null);
 
-        document.addEventListener("mousedown", closeOnOutsideClick);
-        document.addEventListener("keydown", closeOnEscape);
-        window.addEventListener("scroll", closeMenu, true);
-        window.addEventListener("resize", closeMenu);
+        document.addEventListener('mousedown', closeOnOutsideClick);
+        document.addEventListener('keydown', closeOnEscape);
+        window.addEventListener('scroll', closeMenu, true);
+        window.addEventListener('resize', closeMenu);
 
         return () => {
-            document.removeEventListener("mousedown", closeOnOutsideClick);
-            document.removeEventListener("keydown", closeOnEscape);
-            window.removeEventListener("scroll", closeMenu, true);
-            window.removeEventListener("resize", closeMenu);
+            document.removeEventListener('mousedown', closeOnOutsideClick);
+            document.removeEventListener('keydown', closeOnEscape);
+            window.removeEventListener('scroll', closeMenu, true);
+            window.removeEventListener('resize', closeMenu);
         };
     }, [position]);
 
     const options = [
         {
-            format: "excel",
-            label: "Excel (.xlsx)",
-            hint: "Dog Register format; can be imported back",
+            format: 'excel',
+            label: 'Excel (.xlsx)',
+            hint: 'Dog Register format; can be imported back',
         },
         {
-            format: "records",
-            label: "Full records (.xlsx)",
-            hint: "Every table: medical, placements and more",
+            format: 'records',
+            label: 'Full records (.xlsx)',
+            hint: 'Every table: medical, placements and more',
         },
-        { format: "pdf", label: "PDF (.pdf)", hint: "Printable profiles" },
+        { format: 'pdf', label: 'PDF (.pdf)', hint: 'Printable profiles' },
     ] as const;
 
     return (
@@ -519,7 +519,7 @@ function ExportMenu() {
                 onClick={toggle}
                 aria-haspopup="menu"
                 aria-expanded={position !== null}
-                className={cn(buttonClasses("secondary", "sm"), "w-full")}
+                className={cn(buttonClasses('secondary', 'sm'), 'w-full')}
             >
                 <DownloadIcon className="size-3.5" />
                 Export Data

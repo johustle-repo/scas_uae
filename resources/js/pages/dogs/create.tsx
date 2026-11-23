@@ -1,27 +1,27 @@
-import { store } from "@/actions/App/Http/Controllers/DogController";
+import { store } from '@/actions/App/Http/Controllers/DogController';
 import {
     ArrowLeftIcon,
     ArrowRightIcon,
     CheckIcon,
     PlusIcon,
-} from "@/components/icons";
-import { PageHeader } from "@/components/page-header";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Field } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { AuthenticatedLayout } from "@/layouts/authenticated-layout";
-import { cn } from "@/lib/utils";
-import { Form, Head } from "@inertiajs/react";
+} from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Field } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { AuthenticatedLayout } from '@/layouts/authenticated-layout';
+import { cn } from '@/lib/utils';
+import { Form, Head } from '@inertiajs/react';
 import {
     type KeyboardEvent,
     type ReactElement,
     type ReactNode,
     useRef,
     useState,
-} from "react";
+} from 'react';
 
 /** Dropdown choices for each Dog Register column, keyed by column header. */
 type RegisterOptions = Record<string, string[]>;
@@ -33,11 +33,11 @@ interface DogCreateProps {
 
 /** Steps group the Dog Register's columns in register order. */
 const STEPS = [
-    "Basic Details",
-    "Status",
-    "Personality & Compatibility",
-    "Training & Care",
-    "Photo & Review",
+    'Basic Details',
+    'Status',
+    'Personality & Compatibility',
+    'Training & Care',
+    'Photo & Review',
 ];
 
 /** The step holding each field, so a validation error opens the right step. */
@@ -86,7 +86,7 @@ export default function DogCreate({
         const fields =
             stepRefs.current[step]?.querySelectorAll<
                 HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-            >("input, select, textarea") ?? [];
+            >('input, select, textarea') ?? [];
 
         for (const field of fields) {
             if (!field.checkValidity()) {
@@ -110,7 +110,7 @@ export default function DogCreate({
             e.target instanceof HTMLInputElement ||
             e.target instanceof HTMLSelectElement;
 
-        if (e.key === "Enter" && isTextInput && !isLastStep) {
+        if (e.key === 'Enter' && isTextInput && !isLastStep) {
             e.preventDefault();
             goNext();
         }
@@ -123,8 +123,8 @@ export default function DogCreate({
                     stepRefs.current[index] = element;
                 }}
                 className={cn(
-                    "grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2",
-                    step !== index && "hidden",
+                    'grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2',
+                    step !== index && 'hidden',
                 )}
             >
                 {children}
@@ -147,13 +147,13 @@ export default function DogCreate({
                     <li key={label} className="flex items-center gap-2">
                         <span
                             className={cn(
-                                "flex size-5 items-center justify-center rounded-full text-[10px] font-semibold",
+                                'flex size-5 items-center justify-center rounded-full text-[10px] font-semibold',
                                 index < step &&
-                                    "bg-brand-200 text-brand-800 dark:bg-brand-800 dark:text-brand-100",
+                                    'bg-brand-200 text-brand-800 dark:bg-brand-800 dark:text-brand-100',
                                 index === step &&
-                                    "bg-brand-800 text-white dark:bg-brand-600",
+                                    'bg-brand-800 text-white dark:bg-brand-600',
                                 index > step &&
-                                    "bg-neutral-100 text-neutral-500 dark:bg-neutral-800",
+                                    'bg-neutral-100 text-neutral-500 dark:bg-neutral-800',
                             )}
                         >
                             {index < step ? (
@@ -165,8 +165,8 @@ export default function DogCreate({
                         <span
                             className={cn(
                                 index === step
-                                    ? "font-medium text-neutral-900 dark:text-neutral-100"
-                                    : "text-neutral-500 dark:text-neutral-400",
+                                    ? 'font-medium text-neutral-900 dark:text-neutral-100'
+                                    : 'text-neutral-500 dark:text-neutral-400',
                             )}
                         >
                             {label}
@@ -276,21 +276,21 @@ export default function DogCreate({
                                             required
                                         />
                                     </Field>
-                                    {choice("gender", "Sex")}
-                                    {text("breed", "Breed or type", {
-                                        placeholder: "e.g. Saluki Mix",
+                                    {choice('gender', 'Sex')}
+                                    {text('breed', 'Breed or type', {
+                                        placeholder: 'e.g. Saluki Mix',
                                     })}
-                                    {text("date_of_birth", "Date of birth", {
-                                        type: "date",
+                                    {text('date_of_birth', 'Date of birth', {
+                                        type: 'date',
                                     })}
                                     {choice(
-                                        "birth_date_basis",
-                                        "Birth date basis",
+                                        'birth_date_basis',
+                                        'Birth date basis',
                                     )}
-                                    {choice("size", "Current size")}
+                                    {choice('size', 'Current size')}
                                     {choice(
-                                        "expected_adult_size",
-                                        "Expected adult size",
+                                        'expected_adult_size',
+                                        'Expected adult size',
                                     )}
                                     <Field
                                         label="Weight (kg)"
@@ -306,8 +306,8 @@ export default function DogCreate({
                                             max="999.99"
                                         />
                                     </Field>
-                                    {text("weighed_on", "Date weighed", {
-                                        type: "date",
+                                    {text('weighed_on', 'Date weighed', {
+                                        type: 'date',
                                     })}
                                 </>,
                             )}
@@ -315,23 +315,23 @@ export default function DogCreate({
                             {stepPanel(
                                 1,
                                 <>
-                                    {choice("publish_to_bot", "Publish to bot")}
+                                    {choice('publish_to_bot', 'Publish to bot')}
                                     {choice(
-                                        "adoption_status",
-                                        "Adoption status",
+                                        'adoption_status',
+                                        'Adoption status',
                                     )}
-                                    {choice("foster_status", "Foster status")}
+                                    {choice('foster_status', 'Foster status')}
                                     {choice(
-                                        "vaccination_status",
-                                        "Vaccination status",
-                                    )}
-                                    {choice(
-                                        "neutering_status",
-                                        "Neutering status",
+                                        'vaccination_status',
+                                        'Vaccination status',
                                     )}
                                     {choice(
-                                        "microchip_status",
-                                        "Microchip status",
+                                        'neutering_status',
+                                        'Neutering status',
+                                    )}
+                                    {choice(
+                                        'microchip_status',
+                                        'Microchip status',
                                     )}
                                 </>,
                             )}
@@ -339,49 +339,49 @@ export default function DogCreate({
                             {stepPanel(
                                 2,
                                 <>
-                                    {choice("energy_level", "Energy level")}
+                                    {choice('energy_level', 'Energy level')}
                                     {choice(
-                                        "owner_experience",
-                                        "Owner experience",
+                                        'owner_experience',
+                                        'Owner experience',
                                     )}
                                     {notes(
-                                        "personality_description",
-                                        "Personality",
-                                    )}
-                                    {choice(
-                                        "children_assessment",
-                                        "Children assessment",
-                                        "md:col-span-2",
-                                    )}
-                                    {notes(
-                                        "children_observations",
-                                        "Children observations",
+                                        'personality_description',
+                                        'Personality',
                                     )}
                                     {choice(
-                                        "dogs_assessment",
-                                        "Dogs assessment",
-                                        "md:col-span-2",
+                                        'children_assessment',
+                                        'Children assessment',
+                                        'md:col-span-2',
                                     )}
                                     {notes(
-                                        "dogs_observations",
-                                        "Dogs observations",
+                                        'children_observations',
+                                        'Children observations',
                                     )}
                                     {choice(
-                                        "cats_assessment",
-                                        "Cats assessment",
-                                        "md:col-span-2",
+                                        'dogs_assessment',
+                                        'Dogs assessment',
+                                        'md:col-span-2',
                                     )}
                                     {notes(
-                                        "cats_observations",
-                                        "Cats observations",
+                                        'dogs_observations',
+                                        'Dogs observations',
+                                    )}
+                                    {choice(
+                                        'cats_assessment',
+                                        'Cats assessment',
+                                        'md:col-span-2',
                                     )}
                                     {notes(
-                                        "home_requirements",
-                                        "Home requirements",
+                                        'cats_observations',
+                                        'Cats observations',
                                     )}
                                     {notes(
-                                        "alone_time_observations",
-                                        "Alone time observations",
+                                        'home_requirements',
+                                        'Home requirements',
+                                    )}
+                                    {notes(
+                                        'alone_time_observations',
+                                        'Alone time observations',
                                     )}
                                 </>,
                             )}
@@ -389,23 +389,23 @@ export default function DogCreate({
                             {stepPanel(
                                 3,
                                 <>
-                                    {choice("house_training", "House training")}
-                                    {choice("lead_walking", "Lead walking")}
+                                    {choice('house_training', 'House training')}
+                                    {choice('lead_walking', 'Lead walking')}
                                     {notes(
-                                        "basic_commands_notes",
-                                        "Basic commands",
+                                        'basic_commands_notes',
+                                        'Basic commands',
                                     )}
                                     {notes(
-                                        "care_summary",
-                                        "Approved care summary",
+                                        'care_summary',
+                                        'Approved care summary',
                                     )}
                                     {notes(
-                                        "feeding_guidance",
-                                        "Approved feeding guidance",
+                                        'feeding_guidance',
+                                        'Approved feeding guidance',
                                     )}
                                     {notes(
-                                        "known_background",
-                                        "Known background",
+                                        'known_background',
+                                        'Known background',
                                     )}
                                 </>,
                             )}
@@ -446,18 +446,18 @@ export default function DogCreate({
                                             className="size-40 rounded-xl object-cover md:col-span-2"
                                         />
                                     )}
-                                    {text("register_photo_url", "Photo URL", {
-                                        type: "url",
-                                        placeholder: "https://",
+                                    {text('register_photo_url', 'Photo URL', {
+                                        type: 'url',
+                                        placeholder: 'https://',
                                     })}
-                                    {text("profile_url", "Profile URL", {
-                                        type: "url",
-                                        placeholder: "https://",
+                                    {text('profile_url', 'Profile URL', {
+                                        type: 'url',
+                                        placeholder: 'https://',
                                     })}
-                                    {text("last_reviewed_on", "Last reviewed", {
-                                        type: "date",
+                                    {text('last_reviewed_on', 'Last reviewed', {
+                                        type: 'date',
                                     })}
-                                    {text("reviewed_by", "Reviewed by")}
+                                    {text('reviewed_by', 'Reviewed by')}
                                 </>,
                             )}
 
@@ -499,7 +499,7 @@ export default function DogCreate({
                                                     saveAndAddMedicalRef.current
                                                 ) {
                                                     saveAndAddMedicalRef.current.value =
-                                                        "1";
+                                                        '1';
                                                 }
                                             }}
                                         >
