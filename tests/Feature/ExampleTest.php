@@ -35,7 +35,7 @@ test('the landing page never exposes private dog details', function () {
     $response->assertInertia(fn ($page) => $page
         ->has('adoptableDogs.0', fn ($publicDog) => $publicDog
             ->where('id', $dog->id)
-            ->missing('scas_id')
+            ->where('scas_id', $dog->scas_id)
             ->missing('current_location')
             ->missing('identification')
             ->missing('medical_profile')

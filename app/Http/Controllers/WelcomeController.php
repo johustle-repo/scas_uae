@@ -85,6 +85,7 @@ class WelcomeController extends Controller
     {
         return [
             'id' => $dog->id,
+            'scas_id' => $dog->scas_id,
             'name' => $dog->name,
             'breed' => $dog->breed,
             'gender' => $dog->gender?->value,

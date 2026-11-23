@@ -30,6 +30,7 @@ import { type ComponentType, useState } from 'react';
 
 interface PublicDog {
     id: number;
+    scas_id: string | null;
     name: string;
     breed: string | null;
     gender: 'male' | 'female' | null;
@@ -557,9 +558,16 @@ function DogCard({ dog, onSelect }: { dog: PublicDog; onSelect: () => void }) {
             </div>
             <div className="flex flex-1 flex-col p-5">
                 <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-lg font-bold tracking-tight">
-                        {dog.name}
-                    </h3>
+                    <div className="min-w-0">
+                        <h3 className="text-lg font-bold tracking-tight">
+                            {dog.name}
+                        </h3>
+                        {dog.scas_id && (
+                            <p className="font-mono text-xs font-medium text-brand-700 dark:text-brand-300">
+                                {dog.scas_id}
+                            </p>
+                        )}
+                    </div>
                     <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-rose-50 text-rose-500 transition group-hover:bg-rose-500 group-hover:text-white dark:bg-rose-500/10">
                         <HeartIcon className="size-4" />
                     </span>
