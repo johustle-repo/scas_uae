@@ -209,7 +209,7 @@ final class DogRegisterImporter
      */
     public function editAttributesFor(array $values): array
     {
-        $attributes = $this->attributesFor($values);
+        [$dog, $medical, $rescue] = $this->attributesFor($values);
 
         foreach (array_values(self::HEADERS) as $field) {
             if (! array_key_exists($field, $values)) {
@@ -217,20 +217,26 @@ final class DogRegisterImporter
             }
 
             foreach ($this->targetsOf($field) as [$model, $attribute]) {
-                if (! array_key_exists($attribute, $attributes[$model])) {
-                    $attributes[$model][$attribute] = $attribute === 'date_of_birth_is_approximate' ? false : null;
+                $cleared = $attribute === 'date_of_birth_is_approximate' ? false : null;
+
+                if ($model === 0 && ! array_key_exists($attribute, $dog)) {
+                    $dog[$attribute] = $cleared;
+                } elseif ($model === 1 && ! array_key_exists($attribute, $medical)) {
+                    $medical[$attribute] = $cleared;
+                } elseif ($model === 2 && ! array_key_exists($attribute, $rescue)) {
+                    $rescue[$attribute] = $cleared;
                 }
             }
         }
 
-        return $attributes;
+        return [$dog, $medical, $rescue];
     }
 
     /**
      * The attributes a register field fills, as [model index, attribute]
      * pairs: 0 is the dog, 1 its medical profile, 2 its rescue intake.
      *
-     * @return list<array{0: int, 1: string}>
+     * @return list<array{0: 0|1|2, 1: string}>
      */
     private function targetsOf(string $field): array
     {
