@@ -182,13 +182,38 @@ final class DogRegisterExport
     }
 
     /**
+     * One dog's register values keyed by form field name (e.g. "gender"),
+     * with dates as Y-m-d, for the edit form.
+     *
+     * @return array<string, string|null>
+     */
+    public function fieldValues(Dog $dog): array
+    {
+        $fields = [];
+
+        foreach ($this->values($dog) as $header => $value) {
+            $field = DogRegisterImporter::HEADERS[strtolower($header)] ?? null;
+
+            if ($field !== null) {
+                $fields[$field] = match (true) {
+                    $value instanceof DateTimeInterface => $value->format('Y-m-d'),
+                    $value === null => null,
+                    default => (string) $value,
+                };
+            }
+        }
+
+        return $fields;
+    }
+
+    /**
      * One dog's register values. Register wording is used as stored; where a
      * dog was never imported, the matching profile fields fill in, using the
      * same wording the importer understands.
      *
      * @return array<string, mixed>
      */
-    private function values(Dog $dog): array
+    public function values(Dog $dog): array
     {
         $assessment = fn (?string $stored, ?bool $flag): ?string => $stored
             ?? match ($flag) {

@@ -5,28 +5,55 @@ namespace App\Http\Requests\Dogs;
 use App\Enums\DogStatus;
 use App\Enums\Species;
 use App\Enums\TrainingLevel;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Models\Dog;
+use App\Support\DogRegister\DogRegisterExport;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 
-class DogUpdateRequest extends FormRequest
+/**
+ * An edit to every field of a dog's profile: the Dog Register's columns,
+ * validated as when the dog is added, plus the profile fields kept only in
+ * the system.
+ */
+class DogUpdateRequest extends DogStoreRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * The dog's current register values, keyed by column header.
+     *
+     * @var array<string, mixed>|null
      */
-    public function authorize(): bool
-    {
-        return true;
-    }
+    private ?array $currentRegisterValues = null;
 
     /**
-     * Get the validation rules that apply to the request. Fields filled from
-     * the Dog Register import (name, breed, sex, size, date of birth,
-     * personality, energy and the good-with/training flags) are left out so
-     * they cannot be changed by hand.
+     * Get the validation rules that apply to the request.
      *
      * @return array<string, mixed>
      */
     public function rules(): array
+    {
+        return [
+            ...Arr::except(parent::rules(), ['photo']),
+            'scas_id' => ['required', 'string', 'max:255', 'regex:/^SCAS-\d+$/', Rule::unique('dogs', 'scas_id')->ignore($this->dog())],
+            ...$this->profileRules(),
+        ];
+    }
+
+    /**
+     * The validated profile fields that are not register columns.
+     *
+     * @return array<string, mixed>
+     */
+    public function profileValues(): array
+    {
+        return $this->safe()->only(['scas_id', ...array_keys($this->profileRules())]);
+    }
+
+    /**
+     * Rules for the profile fields kept only in the system.
+     *
+     * @return array<string, mixed>
+     */
+    private function profileRules(): array
     {
         return [
             'species' => ['required', Rule::enum(Species::class)],
@@ -40,5 +67,30 @@ class DogUpdateRequest extends FormRequest
             'behavioural_notes' => ['nullable', 'string'],
             'special_requirements' => ['nullable', 'string'],
         ];
+    }
+
+    /**
+     * A register dropdown field. The dog's current wording is also accepted,
+     * so an imported value outside the dropdown can be saved unchanged.
+     *
+     * @return list<mixed>
+     */
+    protected function choice(string $column): array
+    {
+        $this->currentRegisterValues ??= (new DogRegisterExport)->values($this->dog());
+        $current = $this->currentRegisterValues[$column] ?? null;
+
+        return ['nullable', 'string', Rule::in(array_values(array_filter([
+            ...DogRegisterExport::DROPDOWNS[$column],
+            is_string($current) ? $current : null,
+        ])))];
+    }
+
+    private function dog(): Dog
+    {
+        /** @var Dog $dog */
+        $dog = $this->route('dog');
+
+        return $dog;
     }
 }

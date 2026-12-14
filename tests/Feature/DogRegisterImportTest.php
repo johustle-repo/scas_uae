@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\Dog;
 use App\Models\User;
+use App\Support\DogRegister\DogRegisterExport;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
@@ -177,22 +178,106 @@ test('the upload must be an excel workbook with the dog register headers', funct
     $this->assertDatabaseCount('dogs', 0);
 });
 
-test('fields managed by the dog register cannot be changed from the edit form', function () {
-    $user = User::factory()->create();
-    $dog = Dog::factory()->create(['name' => 'Sindy', 'breed' => 'German Shepherd', 'current_location' => 'Kennel A']);
-
-    $this->actingAs($user)->put(route('dogs.update', $dog), [
-        'name' => 'Renamed',
-        'breed' => 'Poodle',
+/**
+ * A full edit form submission for the dog, with the given fields changed.
+ *
+ * @param  array<string, mixed>  $changes
+ * @return array<string, mixed>
+ */
+function dogEditForm(Dog $dog, array $changes = []): array
+{
+    return [
+        ...(new DogRegisterExport)->fieldValues($dog),
         'species' => $dog->species->value,
         'current_status' => $dog->current_status->value,
+        'current_location' => $dog->current_location,
+        ...$changes,
+    ];
+}
+
+test('every dog register field can be changed from the edit form', function () {
+    $user = User::factory()->create();
+    $dog = Dog::factory()->create(['name' => 'Sindy', 'breed' => 'German Shepherd', 'gender' => Gender::Female]);
+
+    $this->actingAs($user)->put(route('dogs.update', $dog), dogEditForm($dog, [
+        'scas_id' => 'scas-950',
+        'name' => 'Renamed',
+        'breed' => 'Poodle',
+        'gender' => 'Male',
+        'energy_level' => 'Moderate',
+        'cats_assessment' => 'Not suitable',
+        'neutering_status' => 'Yes',
+        'known_background' => 'Found near the souk.',
         'current_location' => 'Kennel B',
-    ])->assertRedirect(route('dogs.show', $dog));
+    ]))->assertSessionHasNoErrors()->assertRedirect(route('dogs.show', $dog));
 
     $dog->refresh();
-    expect($dog->name)->toBe('Sindy')
-        ->and($dog->breed)->toBe('German Shepherd')
-        ->and($dog->current_location)->toBe('Kennel B');
+    expect($dog)
+        ->scas_id->toBe('SCAS-950')
+        ->name->toBe('Renamed')
+        ->breed->toBe('Poodle')
+        ->gender->toBe(Gender::Male)
+        ->energy_level->toBe(EnergyLevel::Medium)
+        ->cats_assessment->toBe('Not suitable')
+        ->good_with_cats->toBeFalse()
+        ->current_location->toBe('Kennel B')
+        ->and($dog->medicalProfile->spayed_neutered)->toBeTrue()
+        ->and($dog->rescueIntake->rescue_story)->toBe('Found near the souk.');
+});
+
+test('blanking a register field on the edit form clears it', function () {
+    $user = User::factory()->create();
+    $dog = Dog::factory()->create(['breed' => 'Saluki', 'size' => Size::Large, 'good_with_dogs' => true, 'dogs_assessment' => 'Positive observations']);
+    $dog->medicalProfile()->create(['spayed_neutered' => true]);
+    $dog->rescueIntake()->create(['rescue_story' => 'Found on the beach.']);
+
+    $this->actingAs($user)->put(route('dogs.update', $dog), dogEditForm($dog->fresh(), [
+        'breed' => '',
+        'size' => 'Unknown',
+        'dogs_assessment' => 'Staff review',
+        'neutering_status' => '',
+        'known_background' => '',
+    ]))->assertSessionHasNoErrors();
+
+    $dog->refresh();
+    expect($dog)
+        ->breed->toBeNull()
+        ->size->toBeNull()
+        ->dogs_assessment->toBe('Staff review')
+        ->good_with_dogs->toBeNull()
+        ->and($dog->medicalProfile->spayed_neutered)->toBeNull()
+        ->and($dog->rescueIntake->rescue_story)->toBeNull();
+});
+
+test('the edit form rejects a dog id used by another dog and wording outside the dropdown', function () {
+    $user = User::factory()->create();
+    $dog = Dog::factory()->create();
+    $otherDog = Dog::factory()->create();
+
+    $this->actingAs($user)->put(route('dogs.update', $dog), dogEditForm($dog, [
+        'scas_id' => $otherDog->scas_id,
+        'adoption_status' => 'Maybe later',
+    ]))->assertSessionHasErrors(['scas_id', 'adoption_status']);
+});
+
+test('an imported status outside the dropdown can be saved unchanged', function () {
+    $user = User::factory()->create();
+    $dog = Dog::factory()->create(['adoption_status' => 'On hold']);
+
+    $this->actingAs($user)->put(route('dogs.update', $dog), dogEditForm($dog))->assertSessionHasNoErrors();
+
+    expect($dog->fresh()->adoption_status)->toBe('On hold');
+});
+
+test('the edit form receives the dog in dog register wording', function () {
+    $user = User::factory()->create();
+    $dog = Dog::factory()->create(['gender' => Gender::Female, 'energy_level' => EnergyLevel::Medium, 'weighed_on' => '2026-03-04']);
+
+    $this->actingAs($user)->get(route('dogs.edit', $dog))
+        ->assertInertia(fn ($page) => $page
+            ->where('registerValues.gender', 'Female')
+            ->where('registerValues.energy_level', 'Moderate')
+            ->where('registerValues.weighed_on', '2026-03-04'));
 });
 
 test('uploading the register previews the changes without saving anything', function () {

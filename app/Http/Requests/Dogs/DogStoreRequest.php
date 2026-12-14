@@ -96,7 +96,7 @@ class DogStoreRequest extends FormRequest
      *
      * @return list<mixed>
      */
-    private function choice(string $column): array
+    protected function choice(string $column): array
     {
         return ['nullable', 'string', Rule::in(DogRegisterExport::DROPDOWNS[$column])];
     }

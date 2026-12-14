@@ -4,11 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Enums\DocumentCategory;
 use App\Enums\DogStatus;
-use App\Enums\EnergyLevel;
 use App\Enums\Gender;
 use App\Enums\PhotoKind;
 use App\Enums\PlacementType;
-use App\Enums\RegistrationStatus;
 use App\Enums\Size;
 use App\Enums\Species;
 use App\Enums\TrainingLevel;
@@ -18,6 +16,7 @@ use App\Models\Dog;
 use App\Models\DogPhoto;
 use App\Support\DogRegister\DogRegisterExport;
 use App\Support\DogRegister\DogRegisterImporter;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -162,23 +161,55 @@ class DogController extends Controller
     /**
      * Show the form for editing the specified dog.
      */
-    public function edit(Dog $dog): Response
+    public function edit(Dog $dog, DogRegisterExport $register): Response
     {
+        $dog->load(['identification', 'medicalProfile', 'rescueIntake', 'vaccinations']);
+
         return Inertia::render('dogs/edit', [
             'dog' => $dog,
+            'registerValues' => $register->fieldValues($dog),
+            'registerOptions' => DogRegisterExport::DROPDOWNS,
             ...$this->formOptions(),
         ]);
     }
 
     /**
-     * Update the specified dog in storage.
+     * Update every field of the dog's profile. Register fields are mapped as
+     * the importer maps them, except that a blank field clears its value.
      */
-    public function update(DogUpdateRequest $request, Dog $dog): RedirectResponse
+    public function update(DogUpdateRequest $request, Dog $dog, DogRegisterImporter $importer): RedirectResponse
     {
-        $dog->update($request->validated());
+        [$dogAttributes, $medicalAttributes, $rescueAttributes] = $importer->editAttributesFor($request->validated());
+
+        DB::transaction(function () use ($request, $dog, $dogAttributes, $medicalAttributes, $rescueAttributes): void {
+            $dog->update([...$request->profileValues(), ...$dogAttributes]);
+
+            $this->saveRelated($dog->medicalProfile, fn () => $dog->medicalProfile()->make(), $medicalAttributes);
+            $this->saveRelated($dog->rescueIntake, fn () => $dog->rescueIntake()->make(), $rescueAttributes);
+        });
 
         return redirect()->route('dogs.show', $dog)
             ->with('success', 'Profile saved.');
+    }
+
+    /**
+     * Save attributes to a related record, creating it only when there is a
+     * value worth keeping.
+     *
+     * @param  callable(): Model  $make
+     * @param  array<string, mixed>  $attributes
+     */
+    protected function saveRelated(?Model $related, callable $make, array $attributes): void
+    {
+        if ($related !== null) {
+            $related->update($attributes);
+
+            return;
+        }
+
+        if (array_filter($attributes, fn (mixed $value): bool => $value !== null) !== []) {
+            $make()->fill($attributes)->save();
+        }
     }
 
     /**
@@ -195,7 +226,7 @@ class DogController extends Controller
     }
 
     /**
-     * Enum option lists shared by the create/edit forms.
+     * Enum option lists for the edit form's profile fields.
      *
      * @return array<string, Collection<int, array{value: string, label: string}>>
      */
@@ -203,11 +234,7 @@ class DogController extends Controller
     {
         return [
             'speciesOptions' => collect(Species::cases())->map(fn (Species $species) => ['value' => $species->value, 'label' => $species->label()]),
-            'genderOptions' => collect(Gender::cases())->map(fn (Gender $gender) => ['value' => $gender->value, 'label' => $gender->label()]),
-            'sizeOptions' => collect(Size::cases())->map(fn (Size $size) => ['value' => $size->value, 'label' => $size->label()]),
-            'energyLevelOptions' => collect(EnergyLevel::cases())->map(fn (EnergyLevel $level) => ['value' => $level->value, 'label' => $level->label()]),
             'trainingLevelOptions' => collect(TrainingLevel::cases())->map(fn (TrainingLevel $level) => ['value' => $level->value, 'label' => $level->label()]),
-            'registrationStatusOptions' => collect(RegistrationStatus::cases())->map(fn (RegistrationStatus $status) => ['value' => $status->value, 'label' => $status->label()]),
             'statusOptions' => collect(DogStatus::cases())->map(fn (DogStatus $status) => ['value' => $status->value, 'label' => $status->label()]),
         ];
     }

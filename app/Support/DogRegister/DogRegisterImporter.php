@@ -40,7 +40,7 @@ final class DogRegisterImporter
      *
      * @var array<string, string>
      */
-    private const HEADERS = [
+    public const HEADERS = [
         'dog id' => 'scas_id',
         'dog name' => 'name',
         'publish to bot' => 'publish_to_bot',
@@ -196,6 +196,55 @@ final class DogRegisterImporter
         $this->labels = array_map(Str::ucfirst(...), array_flip(self::HEADERS));
 
         return $this->mapValues(0, (string) ($values['scas_id'] ?? ''), array_filter($values, fn (mixed $value): bool => $value !== null && $value !== ''));
+    }
+
+    /**
+     * Map register values sent from the edit form. Unlike an import, a field
+     * sent blank (or with wording that carries no information, such as
+     * "Unknown") clears what it fills, so every register field can be
+     * changed or emptied by hand.
+     *
+     * @param  array<string, mixed>  $values
+     * @return array{0: array<string, mixed>, 1: array<string, mixed>, 2: array<string, mixed>}
+     */
+    public function editAttributesFor(array $values): array
+    {
+        $attributes = $this->attributesFor($values);
+
+        foreach (array_values(self::HEADERS) as $field) {
+            if (! array_key_exists($field, $values)) {
+                continue;
+            }
+
+            foreach ($this->targetsOf($field) as [$model, $attribute]) {
+                if (! array_key_exists($attribute, $attributes[$model])) {
+                    $attributes[$model][$attribute] = $attribute === 'date_of_birth_is_approximate' ? false : null;
+                }
+            }
+        }
+
+        return $attributes;
+    }
+
+    /**
+     * The attributes a register field fills, as [model index, attribute]
+     * pairs: 0 is the dog, 1 its medical profile, 2 its rescue intake.
+     *
+     * @return list<array{0: int, 1: string}>
+     */
+    private function targetsOf(string $field): array
+    {
+        if (isset(self::ASSESSMENT_FIELDS[$field])) {
+            return [[0, $field], [0, self::ASSESSMENT_FIELDS[$field]['flag']]];
+        }
+
+        return match ($field) {
+            'scas_id' => [],
+            'birth_date_basis' => [[0, 'date_of_birth_is_approximate']],
+            'neutering_status' => [[1, 'spayed_neutered']],
+            'known_background' => [[2, 'rescue_story']],
+            default => [[0, $field]],
+        };
     }
 
     private function worksheet(string $path): Worksheet
